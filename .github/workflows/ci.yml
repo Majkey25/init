@@ -24,6 +24,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ty==1.0.0
+      - name: Type check and test the sitemap verifier
+        run: |
+          python -m ty check scripts/check_sitemap.py tests/test_sitemap.py
+          python -B -m unittest discover -s tests -p test_sitemap.py
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -46,6 +54,8 @@ jobs:
       - run: npm run build -- --timings
       - run: node --test tests/output.test.mjs tests/page.test.ts tests/career.test.ts tests/build-revision.test.mjs
       - run: node scripts/check-output.mjs
+      - name: Check sitemap against built pages
+        run: python -B scripts/check_sitemap.py dist
       - run: npm run test:contacts
       - run: npm run test:chat
       # Lighthouse on the built site; fails on accessibility, SEO or best-practice regressions
