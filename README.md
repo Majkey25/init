@@ -33,6 +33,8 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 Projects live in [`src/data/projects.yaml`](src/data/projects.yaml), validated by a Zod schema in
 [`src/content.config.ts`](src/content.config.ts): a featured project without problem, approach,
 result and `as_of` fails the build. A project's page URL comes from its name.
+After a build, `python3 scripts/check_sitemap.py dist` checks that the sitemap
+covers every indexable page. CI runs this check on the generated site.
 
 ## Stack
 
