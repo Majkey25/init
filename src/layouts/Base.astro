@@ -421,14 +421,27 @@ const structured = {
         addEventListener('hashchange', updateLanguageLinks, { signal });
 
         const menuPanel = document.querySelector<HTMLElement>('#site-menu');
+        const menuTrigger = document.querySelector<HTMLButtonElement>('.header__menu');
         const phone = matchMedia('(width < 48rem)');
         const closeMenu = () => {
           if (menuPanel?.matches(':popover-open')) menuPanel.hidePopover();
         };
-        phone.addEventListener('change', closeMenu, { signal });
-        menuPanel?.addEventListener('click', (event) => {
-          if ((event.target as Element).closest('a')) closeMenu();
-        });
+        phone.addEventListener(
+          'change',
+          () => {
+            closeMenu();
+            if (phone.matches && menuPanel?.contains(document.activeElement)) menuTrigger?.focus();
+          },
+          { signal },
+        );
+        menuPanel?.addEventListener(
+          'click',
+          (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (event.target instanceof Element && event.target.closest('a')) closeMenu();
+          },
+          { signal },
+        );
 
         // Classic themes reveal from the button; Matrix opens an inert terminal immediately.
         const button = document.querySelector<HTMLButtonElement>('.theme');
@@ -449,6 +462,8 @@ const structured = {
         };
         let remaining = loadSurprise();
         let finishTheme = () => {};
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        motion.addEventListener('change', () => motion.matches && finishTheme(), { signal });
         const set = (theme: string) => {
           root.dataset.theme = theme;
           // Matrix always exits to light. Keep in sync with the inline script in <head>.
@@ -494,7 +509,8 @@ const structured = {
           { signal },
         );
         button?.addEventListener('click', async () => {
-          if (root.classList.contains('theme-switch')) return;
+          if (root.classList.contains('theme-hack')) return;
+          finishTheme();
           const next = root.dataset.nextTheme!;
           const remainingAfter =
             next === 'matrix'
@@ -519,7 +535,6 @@ const structured = {
                 localStorage.setItem('theme', next);
               } catch {}
           };
-          const motion = matchMedia('(prefers-reduced-motion: reduce)');
           if (motion.matches) return apply();
           if (next === 'matrix') {
             // Swap under the opaque terminal after its last line (global.css), then reveal. Escape,
@@ -549,7 +564,6 @@ const structured = {
             document.addEventListener('visibilitychange', () => document.hidden && finish(), {
               signal,
             });
-            motion.addEventListener('change', () => motion.matches && finish(), { signal });
             return;
           }
           if (!document.startViewTransition) return apply();
@@ -559,18 +573,21 @@ const structured = {
           const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
           root.classList.add('theme-switch');
           const vt = document.startViewTransition(() => {
-            if (!signal.aborted) apply();
+            if (!signal.aborted && finishTheme === finish) apply();
           });
           let reveal: Animation | undefined;
-          finishTheme = () => {
+          const finish = () => {
+            if (finishTheme !== finish) return;
+            finishTheme = () => {};
             if (root.dataset.theme !== next) apply();
             vt.skipTransition();
             reveal?.cancel();
             root.classList.remove('theme-switch');
           };
+          finishTheme = finish;
           try {
             await vt.ready;
-            if (signal.aborted) return;
+            if (signal.aborted || finishTheme !== finish) return;
             reveal = root.animate(
               { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
               {
@@ -582,11 +599,8 @@ const structured = {
           } catch {
             // A skipped transition still applies the selected theme.
           } finally {
-            await vt.finished;
-            if (!signal.aborted) {
-              root.classList.remove('theme-switch');
-              finishTheme = () => {};
-            }
+            await vt.finished.catch(() => {});
+            finish();
           }
         });
 
@@ -770,6 +784,8 @@ const structured = {
     background: transparent;
     color: inherit;
     overflow: visible;
+    /* Drop a mobile top-layer exit as soon as the desktop layout takes over. */
+    transition-property: none;
   }
 
   .header__nav {
