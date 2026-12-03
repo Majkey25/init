@@ -784,6 +784,8 @@ const structured = {
     background: transparent;
     color: inherit;
     overflow: visible;
+    /* Drop a mobile top-layer exit as soon as the desktop layout takes over. */
+    transition-property: none;
   }
 
   .header__nav {
