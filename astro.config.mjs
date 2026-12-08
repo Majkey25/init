@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from 'astro/config';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** @returns {ReturnType<typeof fontProviders.npm>} */
@@ -20,7 +21,9 @@ function localFontsource() {
         font.meta = { ...font.meta, subset };
         // Astro's font fetcher reads absolute paths; it does not support file: URLs.
         font.src = font.src.map((source) =>
-          'url' in source ? { ...source, url: fileURLToPath(source.url) } : source,
+          'url' in source && !isAbsolute(source.url)
+            ? { ...source, url: fileURLToPath(source.url) }
+            : source,
         );
         return true;
       });
