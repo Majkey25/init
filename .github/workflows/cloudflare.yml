@@ -27,6 +27,8 @@ env:
 jobs:
   security:
     uses: ./.github/workflows/security.yml
+    with:
+      skip_sarif_upload: true
     permissions:
       contents: read
       security-events: write
