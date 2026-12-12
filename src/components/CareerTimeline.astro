@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Arrow from './Arrow.astro';
+import GlitchText from './GlitchText.astro';
 import schoolLogo from '../assets/brands/spszl.png';
 import stcLogo from '../assets/brands/stc.png';
 import utbLogo from '../assets/brands/utb.png';
@@ -28,8 +29,8 @@ const years = Array.from(
     <h2 id="career-title" class="label">
       {title}
     </h2>
-    <a class="action-link" href={href('about/', lang)}>
-      {cs ? 'Více o mně' : 'More about me'} <Arrow />
+    <a class="action-link" href={href('about/', lang)} data-glitch>
+      <GlitchText text={cs ? 'Více o mně' : 'More about me'} /> <Arrow />
     </a>
   </div>
   <div class="career__years" aria-hidden="true">
