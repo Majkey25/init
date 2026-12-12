@@ -23,6 +23,16 @@ export type ChatErrorCode = (typeof CHAT_ERROR_CODES)[number];
 export const chatErrorCode = (value: unknown): ChatErrorCode =>
   CHAT_ERROR_CODES.find((code) => code === value) ?? 'unavailable';
 
+export class ChatError extends Error {
+  constructor(code: unknown) {
+    super(chatErrorCode(code));
+  }
+}
+
+export function networkFailure(error: unknown): never {
+  throw error instanceof TypeError ? new ChatError('network') : error;
+}
+
 /** Unknown or non-JSON failures never expose provider text to the visitor. */
 export function chatHttpError(status: number, body: unknown): ChatErrorCode {
   const code =
