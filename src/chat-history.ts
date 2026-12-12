@@ -30,6 +30,9 @@ type History = { activeId: string | null; threads: ChatThread[] };
 export const HISTORY_LIMIT = 24;
 export const THREAD_LIMIT = 10;
 export const HISTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const STORE = 'chat:v3';
+export const LEGACY_STORE = 'chat:v2';
+type HistoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const MAX_HISTORY_CHARS = 2 * 1024 * 1024;
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -194,8 +197,11 @@ function decode(
   }
 }
 
-const newestActiveFirst = (activeId: string | null) => (a: ChatThread, b: ChatThread) =>
-  Number(b.id === activeId) - Number(a.id === activeId) || b.updatedAt - a.updatedAt;
+// Inactive device copies can be read again. Tab-only conversations cannot.
+const historyPriority = (activeId: string | null) => (a: ChatThread, b: ChatThread) =>
+  Number(b.id === activeId) - Number(a.id === activeId) ||
+  Number(a.saved) - Number(b.saved) ||
+  b.updatedAt - a.updatedAt;
 
 export function readThreads(
   sessionRaw: string | null,
@@ -221,15 +227,135 @@ export function readThreads(
   // Equal timestamps prefer the tab's current save choice over stale persistent state.
   for (const thread of [...local.threads, ...session.threads]) {
     const previous = merged.get(thread.id);
-    if (!previous || thread.updatedAt >= previous.updatedAt) merged.set(thread.id, thread);
+    if (previous && thread.updatedAt < previous.updatedAt) {
+      // Another tab can save this ID again. Keep a divergent tab-only reply
+      // until an explicit save gives it a separate ID.
+      if (
+        thread.saved ||
+        !previous.saved ||
+        JSON.stringify(thread.turns) ===
+          JSON.stringify(previous.turns.slice(0, thread.turns.length))
+      )
+        continue;
+    }
+    // Older tab caches could contain only the last few turns of a saved chat.
+    if (
+      previous?.saved &&
+      thread.saved &&
+      thread.updatedAt === previous.updatedAt &&
+      thread.turns.length < previous.turns.length &&
+      JSON.stringify(thread.turns) ===
+        JSON.stringify(previous.turns.slice(previous.turns.length - thread.turns.length))
+    )
+      continue;
+    merged.set(thread.id, thread);
   }
   const activeId = session.activeId ?? local.activeId;
-  const threads = [...merged.values()].sort(newestActiveFirst(activeId)).slice(0, THREAD_LIMIT);
+  const threads = [...merged.values()].sort(historyPriority(activeId)).slice(0, THREAD_LIMIT);
   return {
     activeId: threads.some((thread) => thread.id === activeId)
       ? activeId
       : (threads[0]?.id ?? null),
     threads,
+  };
+}
+
+export type ThreadChange = 'refresh' | 'save' | 'unsave' | { turns: ChatTurn[] };
+
+function storedThread(thread: ChatThread) {
+  return {
+    id: thread.id,
+    title: thread.title.slice(0, 120),
+    updatedAt: thread.updatedAt,
+    saved: thread.saved,
+    turns: thread.turns
+      .slice(-HISTORY_LIMIT)
+      .map(({ role, content, sources, images, files, imageExpired, followups }) => {
+        const questions = role === 'assistant' ? chatFollowups(followups) : [];
+        return {
+          role,
+          content: content.slice(0, role === 'user' ? 2000 : 6000),
+          ...(sources?.length ? { sources: chatSources(sources) } : {}),
+          ...(role === 'user' && (images?.length || files?.length || imageExpired)
+            ? { imageExpired: true }
+            : {}),
+          ...(questions.length ? { followups: questions } : {}),
+        };
+      }),
+  };
+}
+
+// Two edits can share a millisecond. Compare the stored turns without attachment data.
+function matchesDevice(thread: ChatThread, copy: ChatThread) {
+  return (
+    thread === copy ||
+    (thread.updatedAt === copy.updatedAt &&
+      JSON.stringify(storedThread(copy)) ===
+        JSON.stringify(storedThread({ ...thread, saved: true })))
+  );
+}
+
+/** A null device snapshot means the read or write failed, not that the device is empty. */
+export function updateThreads(
+  threads: ChatThread[],
+  active: ChatThread,
+  localRaw: string | null,
+  change: ThreadChange,
+  now = Date.now(),
+) {
+  const local = decode(localRaw, true, now);
+  const saved = new Map(local.threads.map((thread) => [thread.id, thread]));
+  const current = saved.get(active.id);
+  const unavailable = !local.version && !local.legacy;
+  const conflict = change !== 'refresh' && !!current && !matchesDevice(active, current);
+  const next = { ...active };
+  const edited = typeof change !== 'string';
+  if (edited) {
+    next.turns = change.turns.slice();
+    next.title = next.turns.find((turn) => turn.role === 'user')?.content.slice(0, 120) ?? '';
+    next.updatedAt = now;
+  }
+
+  // Only an explicit opt-in can save a chat deleted or unsaved by another tab.
+  if (local.version === 3 && !current) next.saved = false;
+  // Keep failed edits separate so switching chats cannot replace them with the older device copy.
+  if ((unavailable && edited && active.saved) || (conflict && (edited || change === 'save'))) {
+    next.id = crypto.randomUUID();
+    next.saved = false;
+  }
+
+  let full = false;
+  let changed = false;
+  // A stale tab must not remove another tab's newer version.
+  if (!unavailable && change === 'unsave' && !conflict) {
+    next.saved = false;
+    changed = saved.delete(active.id);
+  } else if (!unavailable && (change === 'save' || (edited && next.saved && current))) {
+    full = !saved.has(next.id) && saved.size >= THREAD_LIMIT;
+    next.saved = !full;
+    if (!full) {
+      saved.set(next.id, next);
+      changed = true;
+    }
+  }
+
+  const merged = new Map(saved);
+  for (const thread of threads)
+    if (thread.id !== active.id && (!thread.saved || unavailable)) merged.set(thread.id, thread);
+  merged.set(next.id, next);
+  const visible = [...merged.values()].sort(historyPriority(next.id)).slice(0, THREAD_LIMIT);
+  return {
+    active: next,
+    threads: visible,
+    session(compact = false) {
+      return serializeThreads(visible, next.id, false, now, compact ? saved : undefined);
+    },
+    local: changed
+      ? writeThreads([...saved.values()], next.saved ? next.id : local.activeId, true, now)
+      : null,
+    full,
+    failed:
+      (unavailable && (active.saved || change === 'save')) || (change === 'unsave' && conflict),
   };
 }
 
@@ -239,6 +365,102 @@ export function writeThreads(
   savedOnly = false,
   now = Date.now(),
 ): string {
+  return serializeThreads(threads, activeId, savedOnly, now);
+}
+
+const EMPTY_HISTORY = writeThreads([], null, true);
+
+export function readHistory(storage: HistoryStorage) {
+  const current = storage.getItem(STORE);
+  return {
+    raw: current ?? storage.getItem(LEGACY_STORE) ?? EMPTY_HISTORY,
+    migrate: current === null,
+  };
+}
+
+export function writeHistory(storage: HistoryStorage, raw: string | null) {
+  if (raw === null) {
+    // Never expose a legacy chat by removing the current key first.
+    storage.removeItem(LEGACY_STORE);
+    storage.removeItem(STORE);
+    return;
+  }
+  storage.setItem(STORE, raw);
+  // The current key takes precedence even if the browser blocks legacy cleanup.
+  try {
+    storage.removeItem(LEGACY_STORE);
+  } catch {}
+}
+
+export function writeTabHistory(
+  storage: HistoryStorage,
+  { threads, session }: Pick<ReturnType<typeof updateThreads>, 'threads' | 'session'>,
+) {
+  if (!threads.some((thread) => thread.turns.length || thread.saved))
+    return writeHistory(storage, null);
+  try {
+    writeHistory(storage, session());
+  } catch (error) {
+    if (
+      !(error instanceof RangeError) &&
+      !(error instanceof DOMException && error.name === 'QuotaExceededError')
+    )
+      throw error;
+    writeHistory(storage, session(true));
+  }
+}
+
+export function deleteThread(
+  thread: ChatThread,
+  browser: { sessionStorage: HistoryStorage; localStorage: HistoryStorage },
+  now = Date.now(),
+): 'device' | 'tab' | 'changed' | null {
+  let failure: 'device' | 'tab' = 'device';
+  try {
+    // Deletion has the same version check as unchecking Save in a stale tab.
+    const device = thread.saved ? readHistory(browser.localStorage).raw : null;
+    const removal = (raw: string) => updateThreads([], thread, raw, 'unsave', now);
+    const update = device === null ? null : removal(device);
+    if (update?.failed) return 'changed';
+
+    // Remove the cached copy first. A blocked tab write must leave the device copy intact.
+    failure = 'tab';
+    const tab = decode(readHistory(browser.sessionStorage).raw, false, now);
+    if (!tab.version && !tab.legacy) return 'tab';
+    const remaining = tab.threads.filter((entry) => entry.id !== thread.id);
+    if (remaining.length !== tab.threads.length)
+      writeTabHistory(browser.sessionStorage, {
+        threads: remaining,
+        session(compact) {
+          if (!compact) return writeThreads(remaining, tab.activeId, false, now);
+          const copies =
+            update?.threads ?? decode(readHistory(browser.localStorage).raw, true, now).threads;
+          const saved = new Map(copies.map((copy) => [copy.id, copy]));
+          return serializeThreads(remaining, tab.activeId, false, now, saved);
+        },
+      });
+
+    failure = 'device';
+    if (update?.local) {
+      // Without Web Locks a different tab can save while we rewrite the tab history.
+      const current = readHistory(browser.localStorage).raw;
+      const latest = current === device ? update : removal(current);
+      if (latest.failed) return 'changed';
+      if (latest.local) writeHistory(browser.localStorage, latest.local);
+    }
+    return null;
+  } catch {
+    return failure;
+  }
+}
+
+function serializeThreads(
+  threads: ChatThread[],
+  activeId: string | null,
+  savedOnly: boolean,
+  now: number,
+  device?: ReadonlyMap<string, ChatThread>,
+): string {
   const clean = threads
     .filter(
       (thread) =>
@@ -246,39 +468,36 @@ export function writeThreads(
         current(thread.updatedAt, now) &&
         (!savedOnly || thread.saved),
     )
-    .sort(newestActiveFirst(activeId))
-    .slice(0, THREAD_LIMIT)
-    .map((thread) => ({
-      id: thread.id,
-      title: thread.title.slice(0, 120),
-      updatedAt: thread.updatedAt,
-      saved: thread.saved,
-      turns: thread.turns
-        .slice(-HISTORY_LIMIT)
-        .map(({ role, content, sources, images, files, imageExpired, followups }) => {
-          const questions = role === 'assistant' ? chatFollowups(followups) : [];
-          return {
-            role,
-            content: content.slice(0, role === 'user' ? 2000 : 6000),
-            ...(sources?.length ? { sources: chatSources(sources) } : {}),
-            ...(role === 'user' && (images?.length || files?.length || imageExpired)
-              ? { imageExpired: true }
-              : {}),
-            ...(questions.length ? { followups: questions } : {}),
-          };
-        }),
-    }));
+    .sort(historyPriority(activeId))
+    .slice(0, THREAD_LIMIT);
+  // Keep the selection even when the device can supply the selected conversation.
+  const entries = device
+    ? clean.filter((thread) => {
+        const copy = device.get(thread.id);
+        return !thread.saved || !copy || !matchesDevice(thread, copy);
+      })
+    : clean;
   const history = {
     version: 3,
     activeId: clean.some((thread) => thread.id === activeId) ? activeId : null,
-    threads: clean,
+    threads: entries.map(storedThread),
   };
-  let raw = JSON.stringify(history);
-  // Retain the active chat first when unusually large source excerpts fill browser storage.
-  while (raw.length > MAX_HISTORY_CHARS && clean.length) {
-    if (clean.length > 1 || clean[0]!.id !== history.activeId) clean.pop();
-    else clean[0]!.turns.shift();
-    raw = JSON.stringify(history);
+  if (!device) {
+    const raw = JSON.stringify(history);
+    if (raw.length <= MAX_HISTORY_CHARS) return raw;
   }
-  return raw;
+  if (!savedOnly) {
+    // Only citations and Markdown destinations consume source metadata when replaying a turn.
+    for (const thread of history.threads) {
+      if (thread.saved) continue;
+      for (const turn of thread.turns) {
+        if (!turn.sources || turn.content.includes('](')) continue;
+        turn.sources = turn.sources.filter((source) => turn.content.includes(`[${source.id}]`));
+        for (const source of turn.sources) delete source.links;
+      }
+    }
+    const raw = JSON.stringify(history);
+    if (raw.length <= MAX_HISTORY_CHARS) return raw;
+  }
+  throw new RangeError('Conversations exceed the history size limit');
 }
