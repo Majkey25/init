@@ -22,11 +22,11 @@ const cs = lang === 'cs';
 const t = ui[lang];
 const summary = {
   services: cs
-    ? 'Konzultace a vývoj AI systémů, aplikací a prototypů.'
-    : 'Consulting and development for AI systems, applications and prototypes.',
+    ? 'Pomůžu vám vybrat a otestovat model, propojit ho s vašimi daty a zaškolit tým.'
+    : 'I help teams choose and test a model, connect it to their data and learn to use it.',
   about: cs
-    ? 'Vývoj AI a softwaru, zkušenosti, vzdělání a hudba.'
-    : 'AI and software engineering, experience, education and music.',
+    ? 'V práci vyvíjím vyhledávání v dokumentech. S kapelou WeTheGods hraju na baskytaru.'
+    : 'At work I build document search systems. On stage I play bass with WeTheGods.',
   contact: cs
     ? 'Napište mi o svém projektu, týmu nebo problému, který chcete vyřešit.'
     : 'Tell me about your project, your team or a problem you want to solve.',
@@ -57,7 +57,7 @@ const services = cs
   ? [
       {
         area: 'AI strategie a konzultace',
-        text: 'Pomohu posoudit, kde má AI smysl. Porovnám modely, náklady a technická rizika a navrhnu postup ověření.',
+        text: 'Vybereme úkol, na kterém se dá poznat dobrá odpověď. Navrhnu, jak na stejných příkladech porovnat kvalitu modelů, náklady a rizika.',
       },
       {
         area: 'Integrace',
@@ -65,7 +65,7 @@ const services = cs
       },
       {
         area: 'AI školení',
-        text: 'Praktické workshopy a individuální konzultace. Zaměřuji se na zadávání úloh, kontrolu odpovědí a bezpečné zacházení s daty na příkladech z práce týmu.',
+        text: 'Na workshopu nebo při individuální konzultaci si na příkladu z vaší práce zkusíte zadat úkol, zkontrolovat odpověď podle zdroje a rozhodnout, která data do zadání nepatří.',
       },
       {
         area: 'Vývoj webů',
@@ -83,27 +83,27 @@ const services = cs
   : [
       {
         area: 'AI strategy and consulting',
-        text: 'Assess where AI can help. Compare models, costs and technical risks, then decide what to test before committing to development.',
+        text: 'We start with a task where your team can tell a good answer from a bad one. I design a comparison that uses the same examples to assess quality, cost and risk across models.',
       },
       {
         area: 'Integration',
-        text: 'Build assistants, document search and automations connected to company APIs, databases and applications.',
+        text: 'I build assistants, document search tools and automations that connect to your existing APIs, databases and applications.',
       },
       {
         area: 'AI training',
-        text: 'Practical workshops and individual consulting on task design, checking answers and handling data safely, using examples from the team’s work.',
+        text: 'In a workshop or one-to-one session, you practise describing a task from your own work, checking the answer against a source and deciding which data to leave out.',
       },
       {
         area: 'Website development',
-        text: 'Build responsive websites and web applications. Connect user interfaces to backends and APIs, and deploy the finished site.',
+        text: 'I build responsive sites and web applications, connect them to your backend and APIs, and deploy the finished site.',
       },
       {
         area: 'Prototypes and AI/ML',
-        text: 'Test uncertain ideas with a small working prototype. Work includes OCR, image and audio processing, and adaptation of smaller language models.',
+        text: 'I use small working prototypes to test ideas such as reading text from a photo, processing audio or adapting a small language model to Czech.',
       },
       {
         area: 'AI safety',
-        text: 'Define data access, agent permissions and tests for model failures. Security work requires a clear scope and authorization from the responsible people.',
+        text: 'I help define what data an agent can access, which actions it can take and how to test for failures. Security work requires a clear scope and authorization from the responsible people.',
       },
     ];
 // Certifications and completed courses are labelled separately.
@@ -263,17 +263,15 @@ const skills = cs
         <p class="lead" data-enter style="--i: 2">
           {cs ? (
             <>
-              Jsem AI/ML inženýr a technologický konzultant ze Zlína. V OKsystemu vyvíjím chatboty a
-              vyhledávání v dokumentech. Ve vlastních projektech pracuji také s Androidem,
-              zpracováním obrazu a zvuku. Baví mě zorientovat se v novém problému, vybrat vhodné
-              nástroje a ověřit řešení v praxi.
+              Jsem AI/ML inženýr a technologický konzultant ze Zlína. V OKsystemu pracuji na
+              chatbotech. Ve vlastních projektech řeším třeba to, jak v telefonu přepsat nahrávku
+              bez odeslání na server nebo jak nechat hudebníka otočit stránku not pedálem.
             </>
           ) : (
             <>
-              I’m an AI/ML engineer and technology consultant in Zlín. At OKsystem I build chatbots
-              and document search systems. My own projects also cover Android apps, image and audio
-              processing. I enjoy working through an unfamiliar problem, choosing suitable tools and
-              testing a solution in practice.
+              I’m an AI/ML engineer and technology consultant in Zlín. I work on chatbots at
+              OKsystem. In my own Android projects I’ve worked on transcribing recordings without
+              sending them to a server and letting musicians turn pages of sheet music with a pedal.
             </>
           )}
         </p>
