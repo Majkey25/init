@@ -23,13 +23,13 @@
 
 - name: Music Analyzer
   cs:
-    kind: Rozdělení skladeb na šest stop, přehrávač a nastavení hlasitosti jednotlivých stop
+    kind: Rozdělení a mix šesti zvukových stop
     problem: Procvičovat nebo rozebírat jeden part nahrané skladby je obtížné, když jsou všechny nástroje v jednom smíchaném souboru.
     approach: Webová aplikace ve Flasku postavená na knihovnách jako Librosa, Spleeter a Demucs rozdělí nahraný soubor MP3 nebo WAV na šest stop pro zpěv, kytaru, baskytaru, klavír, bicí a ostatní nástroje.
     result: Každou stopu lze zesílit, ztlumit nebo poslechnout samostatně, upravit tempo a upravené stopy stáhnout. Import z YouTube, změna výšky tónu, akordy a notový zápis jsou v README vedené jako plánované, zatím nehotové funkce.
     as_of: listopad 2026
   group: ai
-  kind: Separates songs into six stems, with a player and per-stem volume mixing
+  kind: Six-stem separation and mixing
   stack: [Python]
   problem: Practising or studying one part of a recorded song is hard when every instrument sits in a single mixed file.
   approach: A Flask web app built with libraries such as Librosa, Spleeter and Demucs splits an uploaded MP3 or WAV file into six stems for vocals, guitar, bass, piano, drums and everything else.
@@ -74,13 +74,13 @@
 
 - name: Prompt engineering skill
   cs:
-    kind: Převádí úkoly na prompty a pravidla pro agenty s kritérii ověření pro Claude Code, Codex a ChatGPT
+    kind: Zadání a testy pro AI agenty
     problem: Většina sbírek promptů shromažďuje chytré formulace. Prompt, na který se tým spoléhá, potřebuje jasné zadání a způsob, jak ověřit odpověď.
     approach: Skill převádí hrubý požadavek na smluvené zadání promptu (cíl, kontext, úkol, omezení, formát výstupu, ověření a řešení chyb) podle aktuálních doporučení OpenAI, Anthropic a Googlu. U programovacích promptů se řídí dostupnými podklady z repozitáře a nevymýšlí si chybějící detaily.
     result: Instaluje se jako skill v ChatGPT, Codexu a Claude Code. Obsahuje heuristický linter promptů a generátor výchozích manifestů pro vyhodnocení. U důležitých promptů vede k testovacím případům a iteracím místo odhadování.
     as_of: září 2026
   group: ai
-  kind: Turns tasks into prompts and agent rules with built-in verification criteria, for Claude Code, Codex and ChatGPT
+  kind: Prompts and tests for AI agents
   stack: [Python, Markdown]
   featured: { order: 4, area: AI and language }
   problem: Most prompt collections gather clever phrases. A prompt a team relies on needs a clear contract and a way to check what comes back.
@@ -109,13 +109,13 @@
 
 - name: GitHub issues and PR export
   cs:
-    kind: Export issues a pull requestů včetně komentářů a obrázků do deterministického Markdownu
+    kind: Archiv komentářů a obrázků v Markdownu
     problem: Mít čitelnou offline kopii issues a pull requestů, včetně soukromých repozitářů, se všemi komentáři a vloženými obrázky.
     approach: Exportní skripty načítají issues, pull requesty, komentáře i komentáře z code review přes přihlášené GitHub CLI, ukládají surová data JSON pro offline přegenerování a pro každou položku zapíší jeden soubor Markdown s komentáři v původním pořadí. Obrázky z adres GitHub user-attachments, které přes API stáhnout nejde, stahuje krok v prohlížeči přes Playwright a odkazy vedou na lokální soubory.
     result: Opakované běhy vytvářejí stejný Markdown. Stahování obrázků přijímá jen veřejné cíle HTTP(S) s limity například 25 MiB na obrázek a 1 000 obrázků na repozitář v jednom běhu. Neúspěšné obrázky se zapíší pro pozdější opakovaný pokus.
     as_of: listopad 2026
   group: tools
-  kind: Exports issues and pull requests with comments and images to deterministic Markdown
+  kind: Markdown archives with comments and images
   stack: [Python, Playwright]
   problem: Keep a readable offline copy of issues and pull requests, including from private repositories, with every comment and embedded image.
   approach: Export scripts read issues, pull requests, comments and review comments through the authenticated GitHub CLI, keep the raw JSON for offline regeneration and write one Markdown file per item in the original comment order. Images on GitHub user-attachment URLs, which the API cannot download, are fetched by a Playwright browser step and linked as local files.
@@ -126,13 +126,13 @@
 
 - name: ByteNoise
   cs:
-    kind: Malý nástroj pro vratné znečitelnění textu s desktopovým a webovým rozhraním
+    kind: Vratné znečitelnění textu pro web a desktop
     problem: Aby text na první pohled nevypadal jako běžný čitelný text, ale bez předstírání, že jde o šifrování.
     approach: Bajty UTF-8 se kombinují operací XOR s deterministickou maskou podle pozice a ukládají se jako znaky Unicode od U+0100. Stejný formát používá desktopová aplikace v Tkinteru i statická webová aplikace na GitHub Pages. Dekódování ignoruje vložené mezery a zalomení řádků a přečte i starší formát s přímým posunem.
     result: Obě aplikace zpracují až 1 MiB textu v UTF-8 bez běhových závislostí třetích stran. README výslovně uvádí, že nejde o bezpečné šifrování a nehodí se pro tajné údaje.
     as_of: listopad 2026
   group: tools
-  kind: Tiny reversible text obfuscator with a desktop and web UI
+  kind: Reversible text obfuscation for web and desktop
   stack: [Python, Tkinter]
   problem: Make text stop looking like plain text at a glance, without pretending to be encryption.
   approach: UTF-8 bytes are XORed with a deterministic, position-based mask and stored as Unicode characters from U+0100. A Tkinter desktop app and a static GitHub Pages web app share the format, and decoding ignores pasted spaces and line breaks and still reads the older direct-offset format.
@@ -181,18 +181,18 @@
 
 - name: WeTheGods
   cs:
-    kind: Oficiální web české metalcorové kapely, ve které hraji na baskytaru
+    kind: Web kapely, ve které hraju na baskytaru
     problem: Kapela potřebovala web, který si členové sami upraví a nebudou se muset starat o server.
     approach: Statický web v Astro na GitHub Pages. Koncerty, vydané nahrávky a sestava jsou v YAML, upravují se přes Pages CMS a ověřují při sestavení, takže chybná úprava se nezveřejní. Každý koncert má vlastní stránku a soubor do kalendáře.
-    result: Každý pull request spouští kontrolu formátování, typů, sestavení a Lighthouse CI. Noční sestavení přesouvá proběhlé koncerty do archivu. Zpracované obrázky se ukládají do mezipaměti mezi workflow, takže nasazení bez nových obrázků trvá méně než minutu.
+    result: Po koncertě se jeho stránka při dalším denním sestavení přesune do archivu. Fanoušci se na původní adrese pořád dostanou k místu konání a zveřejněné sestavě kapel. Před nasazením kontroluji i odkazy mezi českou a anglickou verzí.
     as_of: září 2026
   group: web
-  kind: Official website of the Czech metalcore band I play bass in
+  kind: Website for the band I play bass in
   stack: [Astro 7, Pages CMS, GitHub Actions]
   featured: { order: 6, area: Backend and web }
   problem: The band needed a site its members can update themselves, with no server to look after.
   approach: A static Astro site on GitHub Pages. Shows, releases and the line-up live in YAML, edited through Pages CMS and validated at build time, so a broken edit never goes live. Each show gets its own page and calendar file.
-  result: Every pull request runs a format check, type check, build and Lighthouse CI, and a nightly rebuild moves past shows to the archive. Processed images are cached per workflow, so a deploy without new images takes under a minute.
+  result: The daily build moves past shows to the archive. Fans can still use the original URL to look up the venue and any published line-up. The build also checks links between the English and Czech versions before deployment.
   as_of: Sep 2026
   links:
     - { label: Website, href: 'https://majkey25.github.io/WeTheGods/' }
@@ -200,16 +200,16 @@
 
 - name: Skloservis Brod
   cs:
-    kind: Český a anglický web sklenářství v Uherském Brodě
-    problem: Nahradit firemní web ve WordPressu, zachovat české adresy služeb a umožnit majiteli upravovat obsah bez zásahu do kódu.
+    kind: Dvojjazyčný web sklenářství
+    problem: Sklenářství v Uherském Brodě potřebovalo zachovat odkazy na výrobky ze starého webu a upravovat otevírací dobu bez zásahu do kódu.
     approach: Statický český a anglický web v Astro s obsahem v YAML, který se upravuje přes Pages CMS. Lokální optimalizované fotografie, filtry kategorií a galerie jednotlivých produktů představují práci. Otevírací dobu i časově omezená oznámení lze upravovat.
     result: Web běží na skloservis-brod.cz s galeriemi ovladatelnými klávesnicí a poptávkovým formulářem. GitHub Actions ověřuje obsah, typy a testy před sestavením a zveřejněním na GitHub Pages.
     as_of: říjen 2026
   group: web
-  kind: Czech/English website for a glassworking business in Uherský Brod
+  kind: Bilingual glass workshop website
   stack: [Astro 7, TypeScript, Pages CMS, GitHub Actions]
   featured: { order: 7, area: Backend and web }
-  problem: Replace a WordPress business site while preserving its Czech service URLs and letting the owner update content without editing code.
+  problem: A glass workshop in Uherský Brod needed its old product links to keep working and a way to update opening hours without editing code.
   approach: A static Czech and English Astro site with YAML content edited through Pages CMS. Local optimized photographs, category filters and product-specific galleries show the work, while opening hours and dated notices stay editable.
   result: Live on skloservis-brod.cz with keyboard-accessible galleries and an enquiry form. GitHub Actions validates content, checks types and runs tests before building and publishing to GitHub Pages.
   as_of: Oct 2026
@@ -219,13 +219,13 @@
 
 - name: Exhalace
   cs:
-    kind: Web rockové kapely Exhalace, který si kapela upravuje v Pages CMS
+    kind: Koncertní web s editací v Pages CMS
     problem: Modernizovat první web Exhalace, české rockové coverkapely, tak aby kapela mohla upravovat koncerty a obsah bez zásahu do kódu.
     approach: Statický web v Astro zachovává původní tmavý vzhled se skleněnými prvky. Koncerty, repertoár, galerie, sestava a nastavení jsou v YAML, upravují se přes Pages CMS a při sestavení je ověřuje Zod. Každý koncert má vlastní stránku a soubor do kalendáře a formulář pro objednání koncertu přeposílá FormSubmit bez vlastního serveru.
     result: Web běží na exhalace.cz přes GitHub Pages. Každý pull request spouští Prettier, astro check, sestavení a Lighthouse CI a denní sestavení přesouvá odehrané koncerty do archivu.
     as_of: listopad 2026
   group: web
-  kind: Website for the rock band Exhalace, which the band edits in Pages CMS
+  kind: A gig calendar the band edits in Pages CMS
   stack: [Astro 7, Pages CMS, FormSubmit]
   problem: Modernise the first website of Exhalace, a Czech rock cover band, so the band can update concerts and content without touching code.
   approach: A static Astro site keeps the original dark, glassy look. Concerts, repertoire, gallery, line-up and settings live in YAML edited through Pages CMS and validated with Zod at build time, each concert gets its own page and calendar file, and FormSubmit relays the booking form without a server.
@@ -237,13 +237,13 @@
 
 - name: Media Downloader
   cs:
-    kind: Stahování jednoho audio nebo video souboru z veřejné URL se zabezpečeným backendem
+    kind: Stažení zvuku nebo videa z veřejného odkazu
     problem: Stáhnout jeden zvukový nebo video soubor z veřejné URL přes malou hostovanou službu, která musí zůstat bezpečná a v přísných serverových limitech.
     approach: Statický frontend na GitHub Pages volá backend s Flaskem a FFmpeg na alwaysdata. Hlavním nástrojem je yt-dlp a připnutá verze youtube-dl slouží jako záloha jen pro přímé odkazy na jedno video z YouTube. Každá úloha běží v izolovaném pomocném procesu, obecný extraktor je vypnutý a všechny výsledky DNS musí být globálně směrovatelné, aby se snížilo riziko server-side request forgery.
     result: Produkční nastavení omezuje média na 120 minut a 216 MiB na soubor, zpracovává jednu extrakci najednou a každému klientovi povoluje pět operací za hodinu. Média s DRM, za paywallem, soukromá a probíhající živá vysílání se odmítají. Hotové soubory se plánovaně mažou hned po úplném stažení, opuštěné po 10 nebo 30 minutách podle velikosti.
     as_of: listopad 2026
   group: web
-  kind: Downloads one audio or video file from a public URL, with a hardened backend
+  kind: Audio and video downloads from public links
   stack: [Python, Flask, FFmpeg]
   problem: Fetch one audio or video file from a public media URL through a small hosted service that has to stay safe and inside tight server limits.
   approach: A static GitHub Pages front end calls a Flask and FFmpeg backend on alwaysdata. yt-dlp is the main engine, with a pinned youtube-dl fallback only for direct single YouTube videos; each job runs in an isolated helper process, the generic extractor is disabled and every DNS result must be globally routable, to reduce server-side request forgery risk.
@@ -254,13 +254,13 @@
 
 - name: DownloadGithubDir
   cs:
-    kind: Stažení složky z GitHub repozitáře jako ZIP přímo v prohlížeči
+    kind: Složka z GitHubu jako ZIP v prohlížeči
     problem: Stáhnout jednu složku z repozitáře na GitHubu bez klonování celého repozitáře.
     approach: Stránka načte obsah složky přes GitHub Git Trees API, soubory stáhne paralelně a v prohlížeči je zabalí do ZIPu pomocí JSZip. Volitelná větev, tag nebo token umožní stáhnout konkrétní verzi, získat vyšší limity API nebo přistoupit k soukromým repozitářům. Token se posílá jen na adresy GitHub API a nikam se neukládá.
     result: Verze 1.0.1 běží jako statická stránka na GitHub Pages. Kvůli paměti prohlížeče končí na 4 000 souborech nebo 250 MiB a odmítne zkrácené stromy, složky se submoduly i nebezpečné názvy souborů, místo aby vytvořila neúplný ZIP.
     as_of: listopad 2026
   group: web
-  kind: Downloads a GitHub repository folder as a ZIP, entirely in the browser
+  kind: Zip a GitHub folder in the browser
   stack: [JavaScript, JSZip]
   problem: Download a single folder from a GitHub repository without cloning the whole repository.
   approach: The page lists the folder through GitHub's Git Trees API, fetches the files in parallel and packs them into a ZIP with JSZip, entirely in the browser. An optional branch, tag or token covers specific releases, higher rate limits and private repositories; the token goes only to GitHub API URLs and is never stored.
@@ -308,14 +308,14 @@
 
 - name: SeliaScan
   cs:
-    kind: Naskenovat, uložit, sdílet
+    kind: Skener dokumentů s OCR pro Android
     problem: Skenování dokumentů na Androidu by nemělo vyžadovat účet ani správce souborů.
     approach: Snímání zajišťuje skener dokumentů Google ML Kit. OCR běží v zařízení. Začernění se trvale zapisuje do chráněné revize, podpisy a razítka lze použít opakovaně. Orientace se opravuje pouze tehdy, když úhel textových řádků poskytuje spolehlivý podklad.
     result: Verze 1.8.2 pro Android 10 a novější, na GitHubu pod licencí MIT se všemi funkcemi odemčenými, bez vlastního oprávnění k internetu a s pěti jazyky rozhraní.
     as_of: září 2026
   formerly: ScanIt
   group: android
-  kind: Scan, save, share
+  kind: Android document scanner with on-device OCR
   stack: [Kotlin, Jetpack Compose, ML Kit]
   featured: { order: 2, area: Android apps }
   problem: Scanning a document on Android should not need an account or a file manager.
@@ -373,13 +373,13 @@
 
 - name: SeliaSheets
   cs:
-    kind: Soukromé studijní sešity pro telefony a tablety s důrazem na offline použití
+    kind: Offline sešity pro telefon a tablet
     problem: Studenti chtějí mít ručně psané poznámky, psaný text a importovaná PDF v jednom soukromém sešitu, který funguje offline na telefonu i tabletu.
     approach: Stránky v pevném pořadí spojují AndroidX Ink s přítlakem, potlačením dlaně a predikcí pohybu, psaní textu přes celou stránku, kapitoly, obrázky, chytré tvary a zvýrazňování v PDF. Import PDF běží v izolovaném procesu, OCR v zařízení zpřístupní text importovaných obrázků vyhledávání a přenosné zálohy se před sloučením nebo nahrazením ověřují.
     result: Verze 0.10.3 pro Android 10 a novější pod licencí Apache 2.0, bez vlastního účtu, reklam, analytiky a cloudové synchronizace. Verze 0.10.0-beta.2 prošla 651 testy na fyzickém telefonu s Androidem 10. Chování hardwarových stylusů ještě čeká na ověření s kompatibilním aktivním perem.
     as_of: listopad 2026
   group: android
-  kind: Private, offline-first study notebooks for phones and tablets
+  kind: Offline notebooks for phones and tablets
   stack: [Kotlin, Jetpack Compose, AndroidX Ink]
   problem: Students want handwriting, typed notes and imported PDFs in one private notebook that works offline on phones and tablets.
   approach: Ordered paper pages combine AndroidX Ink with pressure, palm cancellation and motion prediction, full-page typing, chapters, images, smart shapes and PDF highlights. PDF import runs in an isolated process, on-device OCR makes imported image text searchable, and portable backups are validated before they merge or replace anything.
@@ -428,13 +428,13 @@
 
 - name: QR Code Scanner & Creator
   cs:
-    kind: Skener a stylovatelný generátor QR kódů se skenováním přímo v zařízení
+    kind: Čtení a tvorba QR kódů v telefonu
     problem: Skenovat QR kódy a vytvářet stylované kódy na Androidu tak, aby skenování i tvorba probíhaly v zařízení.
     approach: Skenování používá CameraX nebo výběr fotek v Androidu se ZXing a rozpoznaný obsah, například Wi-Fi, kontakt nebo událost v kalendáři, předá odpovídající aplikaci v Androidu. Generátor zvládá devět typů obsahu od textu a webových adres po Wi-Fi, kontakty a události, s vlastními barvami, čtvercovými, zaoblenými nebo tečkovými moduly a volitelným logem.
     result: Kódy se sdílejí jako soubory PNG 2048 × 2048 bez oprávnění k úložišti, s rozhraním v angličtině a češtině. Bezplatná verze zobrazuje reklamy s nastavením souhlasu a QR Premium přes Google Play je odstraní. Snímky z kamery, obrázky ani obsah QR kódů se reklamní službě neposílají.
     as_of: listopad 2026
   group: android
-  kind: QR scanner and styled creator with on-device scanning
+  kind: Scan and style QR codes on Android
   stack: [Kotlin, CameraX, ZXing]
   problem: Scan QR codes and create styled ones on Android, with scanning and creation kept on the device.
   approach: Scanning uses CameraX or the Android Photo Picker with ZXing, and recognized Wi-Fi, contact, calendar and other content is handed to the matching Android app. The creator covers nine content types, from text and websites to Wi-Fi, contacts and events, with custom colors, square, rounded or dot modules and an optional logo.
@@ -480,13 +480,13 @@
 
 - name: SumRead
   cs:
-    kind: Překryv s textem obrazovky, OCR a předčítáním v zařízení a volitelnými AI souhrny s vlastním klíčem (archivováno)
+    kind: Předčítání textu z obrazovky (archivováno)
     problem: Získat text z libovolné části obrazovky, nechat si ho přečíst, shrnout nebo se na něj zeptat, přičemž výchozí zpracování probíhá v zařízení.
     approach: Plovoucí tlačítko spustí snímání vybrané oblasti přes MediaProjection se souhlasem uživatele a OCR z ML Kit i převod textu na řeč v Androidu běží v zařízení. Volitelná shrnutí a chat nad zachyceným textem, uchovávaný jen v paměti, používají Groq, Gemini nebo OpenAI s vlastním klíčem, který šifruje Android Keystore.
     result: Zachycený text ani historie chatu se ve výchozím stavu neukládají. Veřejná vydání APK zůstávají zablokovaná, dokud nebude zajištěna kontinuita podpisu a sestavení bez ladicího režimu. Zdrojový kód je veřejný, ale proprietární.
     as_of: listopad 2026
   group: android
-  kind: Screen-text overlay with on-device OCR and speech, and optional AI summaries with your own key (archived)
+  kind: On-device screen reader with OCR (archived)
   stack: [Kotlin, Jetpack Compose, ML Kit]
   problem: Pull the text out of any part of the screen to hear it, summarize it or ask about it, with local processing as the default.
   approach: A floating overlay starts a user-approved MediaProjection capture of a selected region, and ML Kit OCR and Android text-to-speech run on the device. Optional summaries and a memory-only chat grounded in the captured text use Groq, Gemini or OpenAI with the user's own key, encrypted with Android Keystore.
@@ -548,13 +548,13 @@
 
 - name: Songsterr auto continue
   cs:
-    kind: Automatické kliknutí na bezplatné pokračování s pauzami při synchronizaci v Songsterru
+    kind: Pokračování přehrávání s pauzami
     problem: Bezplatné přehrávání Original Audio na Songsterru přeruší výzva, na kterou je pokaždé potřeba kliknout, aby přehrávání pokračovalo s pauzami při synchronizaci.
     approach: Jeden content script hlídá viditelný dialog s přerušením a aktivuje jen akci s přesným textem „continue with sync pauses“. Opakuje ji každých 50 ms, dokud výzva skutečně nezmizí, protože web kliknutí přijímá zhruba až po 450 ms. Rozpoznává vlastní ovládací prvky dialogu, ne generované názvy tříd ani text nadpisu, které se na živém webu už změnily.
     result: Verze 0.1.10 běží jen na songsterr.com bez dalších oprávnění, nastavení, síťových požadavků a analytiky. Nikdy neklikne na Upgrade ani Use Synth a pauzy při synchronizaci zachovává. Testy načítají skutečné rozšíření v Chromiu nad kódem výzvy zachyceným z živého webu.
     as_of: listopad 2026
   group: extensions
-  kind: Clicks Songsterr's free "continue with sync pauses" action
+  kind: Resume playback with sync pauses
   stack: [JavaScript, MV3, Playwright]
   problem: Free Original Audio playback on Songsterr stops at a prompt that has to be clicked each time to continue with sync pauses.
   approach: One content script watches for a visible interruption dialog and activates only the action whose exact text is "continue with sync pauses", repeating every 50 ms until the prompt is really gone, because the site starts accepting the click only after about 450 ms. It matches the dialog's own controls rather than generated class names or headline text, which the live site has already changed.
