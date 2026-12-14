@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { careerRange, careerWindow, getExperience } from '../src/data/career.ts';
+import { careerArrows, careerRange, careerWindow, getExperience } from '../src/data/career.ts';
+
+test('arrows follow the visible window and distinguish clipped from ongoing work', () => {
+  const job = { start: 100, end: 200, ongoing: false };
+  const none = { earlier: false, later: false };
+  const forward = { earlier: false, later: true };
+  assert.deepEqual(careerArrows(job, 0, 150, 14), forward);
+  assert.deepEqual(careerArrows(job, 100, 200, 14), none);
+  assert.deepEqual(careerArrows(job, 150, 250, 14), { earlier: true, later: false });
+  assert.deepEqual(careerArrows({ ...job, ongoing: true }, 0, 200, 14), forward);
+  assert.deepEqual(careerArrows(job, 0, 113, 14), none);
+  assert.deepEqual(careerArrows(job, 0, 114, 14), forward);
+  assert.deepEqual(careerArrows(job, 201, 301, 14), none);
+  assert.deepEqual(careerArrows(job, 100.4, 199.6, 14), none);
+});
 
 test('career bars include the end month and bound ongoing periods to the chart', () => {
   const school = careerRange('2021-09', '2025-05');
