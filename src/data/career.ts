@@ -2,6 +2,21 @@ import type { Lang } from '../i18n';
 
 export const careerWindow = { start: 2021, recent: 2023, end: 2028 };
 
+// Use the visible part of the bar so a sliver never shows a cut-off chevron.
+export function careerArrows(
+  bar: { start: number; end: number; ongoing: boolean },
+  left: number,
+  right: number,
+  iconWidth: number,
+) {
+  const fits = Math.min(bar.end, right) - Math.max(bar.start, left) >= iconWidth;
+  // Layout offsets round to whole pixels, while the viewport can have fractional edges.
+  return {
+    earlier: fits && bar.start < left - 1,
+    later: fits && (bar.ongoing || bar.end > right + 1),
+  };
+}
+
 // Both labels use the transition month. The last full month at OKsystem is January.
 export const oksystemWhen = { cs: 'červen 2025 – únor 2027', en: 'Jun 2025 – Feb 2027' };
 export const seznam = {
