@@ -45,9 +45,11 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
   <div id="career-chart" class="career__viewport" role="group" aria-labelledby="career-title">
     <div class="career__plot" dir="ltr" style={`--scale:${scale}`}>
       <div class="career__years" aria-hidden="true">
-        {years.map((year) => (
-          <span>{year}</span>
-        ))}
+        <div class="career__strip">
+          {years.map((year) => (
+            <span>{year}</span>
+          ))}
+        </div>
       </div>
       <ol class="career__rows">
         {rows.map((row) => {
@@ -90,23 +92,24 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
                 </div>
               </div>
               <div class="career__track" aria-hidden="true">
-                <span class="career__bar">
-                  {recent.clipped && (
-                    <span class="career__earlier">
-                      <svg viewBox="0 0 16 16">
-                        <path d="M11 4 6 8l5 4" />
-                      </svg>
-                    </span>
-                  )}
-                  <span
-                    class="career__later"
-                    data-ongoing={row.end === null}
-                    hidden={row.end !== null}
-                  >
+                <span class="career__strip">
+                  <span class="career__bar"></span>
+                </span>
+                {recent.clipped && (
+                  <span class="career__earlier">
                     <svg viewBox="0 0 16 16">
-                      <path d="M5 4l5 4-5 4" />
+                      <path d="M11 4 6 8l5 4" />
                     </svg>
                   </span>
+                )}
+                <span
+                  class="career__later"
+                  data-ongoing={row.end === null}
+                  hidden={row.end !== null}
+                >
+                  <svg viewBox="0 0 16 16">
+                    <path d="M5 4l5 4-5 4" />
+                  </svg>
                 </span>
               </div>
             </li>
@@ -125,37 +128,48 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     const viewport = document.querySelector<HTMLElement>('#career-chart');
     if (!viewport) return;
     const years = viewport.querySelector<HTMLElement>('.career__years')!;
-    const label = viewport.querySelector<HTMLElement>('.career__identity')!;
-    const bars = [...viewport.querySelectorAll<HTMLElement>('.career__bar')].map((bar) => ({
-      bar,
-      earlier: bar.querySelector<HTMLElement>('.career__earlier'),
-      later: bar.querySelector<HTMLElement>('.career__later')!,
-    }));
+    const strip = years.querySelector<HTMLElement>('.career__strip')!;
+    const rows = [...viewport.querySelectorAll<HTMLElement>('.career__track')].map((track) => {
+      const later = track.querySelector<HTMLElement>('.career__later')!;
+      return {
+        bar: track.querySelector<HTMLElement>('.career__bar')!,
+        earlier: track.querySelector<HTMLElement>('.career__earlier'),
+        later,
+        ongoing: later.dataset.ongoing === 'true',
+        start: 0,
+        end: 0,
+        iconWidth: 0,
+      };
+    });
+    let width = 0;
+    let travel = 0;
     const update = () => {
-      const travel = viewport.scrollWidth - viewport.clientWidth;
-      const tabIndex = travel > 1 ? 0 : -1;
-      if (viewport.tabIndex !== tabIndex) viewport.tabIndex = tabIndex;
       if (travel <= 1) return;
-      const axis = years.getBoundingClientRect();
-      const left = Math.max(0, label.getBoundingClientRect().right - axis.left);
-      const right = Math.min(axis.width, viewport.getBoundingClientRect().right - axis.left);
-      // Layout offsets stay stable while the bars animate into view.
-      const markers = bars.map(({ bar, later }) => {
-        const start = bar.offsetLeft;
-        const end = start + bar.offsetWidth;
-        const ongoing = later.dataset.ongoing === 'true';
-        return careerArrows({ start, end, ongoing }, left, right, bar.offsetHeight);
-      });
-      viewport.style.setProperty('--crop', `0 ${axis.width - right}px 0 ${left}px`);
-      bars.forEach(({ earlier, later }, i) => {
-        if (earlier) earlier.hidden = !markers[i]!.earlier;
-        later.hidden = !markers[i]!.later;
-      });
+      const left = Math.max(0, Math.min(travel, travel + viewport.scrollLeft));
+      viewport.style.setProperty('--shift', `${-left}px`);
+      for (const row of rows) {
+        const { earlier, later } = row;
+        const arrows = careerArrows(row, left, left + width, row.iconWidth);
+        if (earlier && earlier.hidden === arrows.earlier) earlier.hidden = !arrows.earlier;
+        if (later.hidden === arrows.later) later.hidden = !arrows.later;
+      }
+    };
+    const measure = () => {
+      width = years.getBoundingClientRect().width;
+      travel = strip.getBoundingClientRect().width - width;
+      viewport.tabIndex = travel > 1 ? 0 : -1;
+      // Layout offsets ignore the entrance animation. They only change on resize.
+      for (const row of rows) {
+        row.start = row.bar.offsetLeft;
+        row.end = row.start + row.bar.offsetWidth;
+        row.iconWidth = row.bar.offsetHeight;
+      }
+      update();
     };
     viewport.addEventListener('scroll', update, { signal });
-    const resize = new ResizeObserver(update);
-    resize.observe(viewport);
-    update();
+    const resize = new ResizeObserver(measure);
+    resize.observe(years);
+    measure();
     return () => resize.disconnect();
   });
 
@@ -228,12 +242,21 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
   }
   .career__plot {
     width: calc(var(--frozen) + (100% - var(--frozen)) * var(--scale));
-    --window: var(--crop, 0 0 0 calc(100% - 100% / var(--scale)));
+    --visible: calc((100% - var(--frozen)) / var(--scale));
+  }
+  /* Keep the rounded tracks fixed even when native scrolling runs ahead of JS. */
+  .career__strip {
+    display: flex;
+    position: relative;
+    width: calc(100% * var(--scale));
+    transform: translateX(var(--shift, calc(100% / var(--scale) - 100%)));
   }
   .career__years {
-    display: flex;
+    position: sticky;
+    left: var(--frozen);
     margin-left: var(--frozen);
-    clip-path: inset(var(--window));
+    width: var(--visible);
+    overflow: clip;
     margin-bottom: 1.25rem;
     color: var(--muted);
     font-size: 0.8125rem;
@@ -244,6 +267,9 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     text-align: center;
   }
   .career__rows {
+    position: sticky;
+    left: 0;
+    width: calc(var(--frozen) + var(--visible));
     display: grid;
     gap: 1.5rem;
   }
@@ -252,8 +278,6 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     align-items: center;
   }
   .career__identity {
-    position: sticky;
-    left: 0;
     flex: 0 0 var(--frozen);
     padding-right: 2rem;
     display: grid;
@@ -297,32 +321,31 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
   }
   .career__track {
     position: relative;
-    clip-path: inset(var(--window) round 999px);
+    overflow: clip;
     flex: 1;
     min-width: 0;
     height: 0.875rem;
     border-radius: 999px;
     background: var(--surface);
   }
+  .career__track .career__strip {
+    height: 100%;
+  }
   .career__bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
     margin-left: var(--start);
     width: var(--duration);
-    height: 100%;
-    border-radius: inherit;
+    border-radius: 999px;
     background: var(--bar);
   }
   .career__earlier,
   .career__later {
-    position: sticky;
+    position: absolute;
+    top: 0;
     height: 100%;
     line-height: 0;
   }
   .career__earlier {
-    left: var(--frozen);
-    margin-right: auto;
+    left: 0;
   }
   .career__later {
     right: 0;
@@ -330,13 +353,17 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
   @media (scripting: none) {
     .career__plot {
       width: auto;
-      --window: 0;
+      --visible: calc(100% - var(--frozen));
+    }
+    .career__strip {
+      width: 100%;
+      transform: none;
     }
     .career__earlier {
       display: none;
     }
   }
-  .career__bar svg {
+  .career__track svg {
     width: 0.875rem;
     height: 100%;
     fill: none;
@@ -346,7 +373,7 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     stroke-linejoin: round;
   }
   @media (prefers-reduced-motion: reduce) {
-    /* Even a short global transition leaves the crop one frame behind the scrollbar. */
+    /* A global transition would delay each scroll update by a frame. */
     .career__viewport,
     .career__viewport * {
       transition-property: none;
@@ -360,10 +387,10 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     .career__rows li[data-grow='pending'] .career__bar {
       scale: 0 1;
     }
-    .career__rows li[data-grow] .career__bar svg {
+    .career__rows li[data-grow] .career__track svg {
       transition: opacity 150ms var(--ease) calc(var(--order, 0) * 70ms + 450ms);
     }
-    .career__rows li[data-grow='pending'] .career__bar svg {
+    .career__rows li[data-grow='pending'] .career__track svg {
       opacity: 0;
     }
   }
@@ -385,11 +412,15 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     .career__track {
       display: none;
     }
+    .career__rows {
+      position: static;
+      width: auto;
+      gap: 1rem;
+    }
     .career__rows li {
       display: block;
     }
     .career__identity {
-      position: static;
       padding-right: 0;
       grid-template-columns: 1.375rem minmax(0, 1fr);
       gap: 0.625rem;
@@ -400,9 +431,6 @@ const scale = years.length / (careerWindow.end - careerWindow.recent);
     }
     .career p {
       margin-top: 0.125rem;
-    }
-    .career__rows {
-      gap: 1rem;
     }
   }
 </style>
