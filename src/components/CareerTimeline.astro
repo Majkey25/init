@@ -6,6 +6,7 @@ import schoolLogo from '../assets/brands/spszl.png';
 import stcLogo from '../assets/brands/stc.png';
 import utbLogo from '../assets/brands/utb.png';
 import oksystemLogo from '../assets/brands/oksystem.png';
+import seznamLogo from '../assets/brands/seznam.png';
 import { careerRange, careerWindow, getExperience } from '../data/career';
 import { href } from '../site';
 import type { Lang } from '../i18n';
@@ -15,13 +16,21 @@ interface Props {
 }
 const { lang } = Astro.props;
 const cs = lang === 'cs';
-const title = cs ? 'Moje cesta v kostce' : 'My path at a glance';
+const title = cs ? 'Moje dosavadní kariéra' : 'My career so far';
 const rows = getExperience(lang);
-const logos = { school: schoolLogo, stc: stcLogo, utb: utbLogo, oksystem: oksystemLogo };
+const neutral = '#777777';
+const brands = {
+  school: { logo: schoolLogo, color: neutral },
+  stc: { logo: stcLogo, color: '#3ca0da' },
+  utb: { logo: utbLogo, color: '#ec741b' },
+  oksystem: { logo: oksystemLogo, color: '#58d7a1' },
+  seznam: { logo: seznamLogo, color: '#cc0000' },
+};
 const years = Array.from(
-  { length: careerWindow.end - careerWindow.start + 1 },
+  { length: careerWindow.end - careerWindow.start },
   (_, i) => careerWindow.start + i,
 );
+const scale = years.length / (careerWindow.end - careerWindow.recent);
 ---
 
 <section id="career" class="section frame career" aria-labelledby="career-title">
@@ -33,61 +42,101 @@ const years = Array.from(
       <GlitchText text={cs ? 'Více o mně' : 'More about me'} /> <Arrow />
     </a>
   </div>
-  <div class="career__years" aria-hidden="true">
-    {years.map((year) => (
-      <span>{year}</span>
-    ))}
+  <div id="career-chart" class="career__viewport" role="group" aria-labelledby="career-title">
+    <div class="career__plot" dir="ltr" style={`--scale:${scale}`}>
+      <div class="career__years" aria-hidden="true">
+        {years.map((year) => (
+          <span>{year}</span>
+        ))}
+      </div>
+      <ol class="career__rows">
+        {rows.map((row) => {
+          const range = careerRange(row.start, row.end);
+          const recent = careerRange(row.start, row.end, careerWindow.recent);
+          const brand = row.logo ? brands[row.logo] : null;
+          return (
+            <li
+              data-brand={row.logo}
+              style={`--start:${range.start}%;--duration:${range.duration}%;--bar:${brand?.color ?? neutral}`}
+            >
+              <div class="career__identity">
+                <span class="career__mark">
+                  {brand && (
+                    <Image
+                      src={brand.logo}
+                      width={28}
+                      height={28}
+                      densities={[1, 2, 3]}
+                      format="webp"
+                      alt=""
+                      loading="lazy"
+                    />
+                  )}
+                </span>
+                <div>
+                  <h3>{row.label}</h3>
+                  <p class="muted">{row.when}</p>
+                  {row.support && (
+                    <p class="career__support muted">
+                      <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                        <path fill="#f25022" d="M0 0h9v9H0z" />
+                        <path fill="#7fba00" d="M11 0h9v9h-9z" />
+                        <path fill="#00a4ef" d="M0 11h9v9H0z" />
+                        <path fill="#ffb900" d="M11 11h9v9h-9z" />
+                      </svg>
+                      {cs ? 'S podporou Microsoftu' : 'Supported by Microsoft'}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div class="career__track" aria-hidden="true">
+                <span class="career__bar">
+                  {recent.clipped && (
+                    <span class="career__earlier">
+                      <svg viewBox="0 0 16 16">
+                        <path d="M11 4 6 8l5 4" />
+                      </svg>
+                    </span>
+                  )}
+                  {row.end === null && (
+                    <svg viewBox="0 0 16 16">
+                      <path d="M5 4l5 4-5 4" />
+                    </svg>
+                  )}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   </div>
-  <ol class="career__rows">
-    {rows.map((row) => {
-      const range = careerRange(row.start, row.end);
-      const logo = row.logo ? logos[row.logo] : null;
-      return (
-        <li
-          class:list={{ 'career__row--ongoing': row.end === null }}
-          style={`--start:${range.start}%;--duration:${range.duration}%`}
-        >
-          <div class="career__identity">
-            <span class:list={['career__mark', { 'career__mark--school': row.logo === 'school' }]}>
-              {logo && (
-                <Image
-                  src={logo}
-                  width={28}
-                  height={28}
-                  densities={[1, 2, 3]}
-                  format="webp"
-                  alt=""
-                  loading="lazy"
-                />
-              )}
-            </span>
-            <div>
-              <h3>{row.label}</h3>
-              <p class="muted">{row.when}</p>
-              {row.support && (
-                <p class="career__support muted">
-                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-                    <path fill="#f25022" d="M0 0h9v9H0z" />
-                    <path fill="#7fba00" d="M11 0h9v9h-9z" />
-                    <path fill="#00a4ef" d="M0 11h9v9H0z" />
-                    <path fill="#ffb900" d="M11 11h9v9h-9z" />
-                  </svg>
-                  {cs ? 'S podporou Microsoftu' : 'Supported by Microsoft'}
-                </p>
-              )}
-            </div>
-          </div>
-          <div class="career__track" aria-hidden="true">
-            <span class="career__bar">{row.end === null && <Arrow />}</span>
-          </div>
-        </li>
-      );
-    })}
-  </ol>
 </section>
 
 <script>
   import { onPage } from '../scripts/page';
+
+  onPage((signal) => {
+    const viewport = document.querySelector<HTMLElement>('#career-chart');
+    if (!viewport) return;
+    const markers = viewport.querySelectorAll<HTMLElement>('.career__earlier');
+    const label = viewport.querySelector<HTMLElement>('.career__identity')!;
+    const update = () => {
+      const travel = viewport.scrollWidth - viewport.clientWidth;
+      const tabIndex = travel > 1 ? 0 : -1;
+      if (viewport.tabIndex !== tabIndex) viewport.tabIndex = tabIndex;
+      if (travel <= 1) return;
+      const edge = label.getBoundingClientRect().right;
+      for (const marker of markers) {
+        marker.hidden = marker.parentElement!.getBoundingClientRect().left >= edge - 1;
+      }
+    };
+    viewport.addEventListener('scroll', update, { signal });
+    const resize = new ResizeObserver(update);
+    resize.observe(viewport);
+    update();
+    return () => resize.disconnect();
+  });
 
   onPage(() => {
     // Native hash scrolling can happen after the first mount on a full page load.
@@ -121,6 +170,7 @@ const years = Array.from(
 <style>
   .career {
     --label-width: 24rem;
+    --frozen: calc(var(--label-width) + 2rem);
   }
   .career__heading {
     display: flex;
@@ -133,21 +183,60 @@ const years = Array.from(
   .career__heading .label {
     margin: 0;
   }
+  .career__viewport {
+    /* Align to recent years before scripts run. The plot itself reads left to right. */
+    direction: rtl;
+    overflow-x: scroll;
+    padding-bottom: 1.5rem;
+  }
+  .career__viewport::-webkit-scrollbar {
+    height: 0.625rem;
+  }
+  .career__viewport::-webkit-scrollbar-track {
+    background: var(--surface);
+    border-radius: 999px;
+  }
+  .career__viewport::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 999px;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .career__viewport {
+      scrollbar-color: var(--muted) var(--surface);
+    }
+  }
+  .career__plot {
+    width: calc(var(--frozen) + (100% - var(--frozen)) * var(--scale));
+  }
   .career__years {
     display: flex;
-    justify-content: space-between;
-    margin: 0 0 1.25rem calc(var(--label-width) + 2rem);
+    margin-bottom: 1.25rem;
     color: var(--muted);
     font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .career__years span {
+    flex: 1;
+    text-align: center;
+  }
+  .career__years::before {
+    content: '';
+  }
+  .career__years::before,
+  .career__identity {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    flex: 0 0 var(--frozen);
+    background: var(--bg);
+    padding-right: 2rem;
   }
   .career__rows {
     display: grid;
     gap: 1.5rem;
   }
   .career__rows li {
-    display: grid;
-    grid-template-columns: var(--label-width) minmax(0, 1fr);
-    gap: 1rem 2rem;
+    display: flex;
     align-items: center;
   }
   .career__identity {
@@ -165,9 +254,12 @@ const years = Array.from(
     width: 100%;
     height: auto;
   }
+  [data-brand='seznam'] .career__mark img {
+    border-radius: 50%;
+  }
   @media screen {
-    :global([data-theme='dark']) .career__mark--school,
-    :global([data-theme='matrix']) .career__mark--school {
+    :global([data-theme='dark']) [data-brand='school'] .career__mark,
+    :global([data-theme='matrix']) [data-brand='school'] .career__mark {
       filter: invert(1);
     }
   }
@@ -188,7 +280,9 @@ const years = Array.from(
     flex: none;
   }
   .career__track {
-    height: 0.75rem;
+    flex: 1;
+    min-width: 0;
+    height: 0.875rem;
     border-radius: 999px;
     background: var(--surface);
   }
@@ -200,15 +294,23 @@ const years = Array.from(
     width: var(--duration);
     height: 100%;
     border-radius: inherit;
-    background: var(--muted);
+    background: var(--bar);
   }
-  .career__row--ongoing .career__bar {
-    background: var(--accent);
+  .career__earlier {
+    position: sticky;
+    left: var(--frozen);
+    margin-right: auto;
+    height: 100%;
+    line-height: 0;
   }
-  .career__bar :global(svg) {
-    width: 0.75rem;
-    height: 0.75rem;
-    color: var(--bg);
+  .career__bar svg {
+    width: 0.875rem;
+    height: 100%;
+    fill: none;
+    stroke: #000;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     .career__rows li[data-grow] .career__bar {
@@ -218,10 +320,10 @@ const years = Array.from(
     .career__rows li[data-grow='pending'] .career__bar {
       scale: 0 1;
     }
-    .career__rows li[data-grow] .career__bar :global(svg) {
+    .career__rows li[data-grow] .career__bar svg {
       transition: opacity 150ms var(--ease) calc(var(--order, 0) * 70ms + 450ms);
     }
-    .career__rows li[data-grow='pending'] .career__bar :global(svg) {
+    .career__rows li[data-grow='pending'] .career__bar svg {
       opacity: 0;
     }
   }
@@ -230,19 +332,37 @@ const years = Array.from(
       --label-width: 20rem;
     }
   }
-  @media (width < 48rem) {
-    .career__years {
-      margin-left: 0;
+  @media (width < 48rem), print {
+    .career__viewport {
+      direction: ltr;
+      overflow: visible;
+      padding-bottom: 0;
     }
-    .career__years span:nth-child(even) {
+    .career__plot {
+      width: auto;
+    }
+    .career__years,
+    .career__track {
       display: none;
     }
     .career__rows li {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
+      display: block;
+    }
+    .career__identity {
+      position: static;
+      padding-right: 0;
+      grid-template-columns: 1.375rem minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+    .career__mark {
+      width: 1.375rem;
+      min-height: 0;
+    }
+    .career p {
+      margin-top: 0.125rem;
     }
     .career__rows {
-      gap: 1.75rem;
+      gap: 1rem;
     }
   }
 </style>
