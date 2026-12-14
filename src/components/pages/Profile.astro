@@ -3,12 +3,14 @@ import { Image } from 'astro:assets';
 import schoolLogo from '../../assets/brands/spszl.png';
 import stcLogo from '../../assets/brands/stc.png';
 import utbLogo from '../../assets/brands/utb.png';
+import seznamLogo from '../../assets/brands/seznam.png';
 import portrait from '../../assets/matej-teply.png';
 import GlitchText from '../../components/GlitchText.astro';
 import SocialIcon from '../../components/SocialIcon.astro';
 import ContactLink from '../ContactLink.astro';
 import ContactForm from '../ContactForm.astro';
 import { certifications } from '../../data/certifications';
+import { oksystemWhen, seznam } from '../../data/career';
 import Base from '../../layouts/Base.astro';
 import { href as siteHref, profile } from '../../site';
 import { ui, type Lang } from '../../i18n';
@@ -163,7 +165,7 @@ const experience = [
       : 'Selected for a Microsoft-supported IT programme, building software, API and cloud projects with mentors. Final project: Music Analyzer, a Python/Flask app using Librosa, Spleeter and Demucs for six-stem music separation, playback and per-stem controls.',
   },
   {
-    when: cs ? 'červen 2025 – dosud' : 'Jun 2025 – now',
+    when: oksystemWhen[lang],
     role: 'Full-Stack AI/ML Engineer & Backend Developer',
     org: 'OKsystem',
     note: cs
@@ -186,6 +188,12 @@ const experience = [
     note: cs
       ? 'Neveřejné hodnocení bezpečnosti pokročilé generativní AI pro nejmenovanou AI společnost pod NDA. Nezávislý a odpovědný výzkum zranitelností.'
       : 'Private safety evaluations of frontier generative AI for a confidential AI company under NDA. Independent, responsible vulnerability research.',
+  },
+  {
+    when: seznam.when[lang],
+    role: seznam.role[lang],
+    org: 'Seznam.cz',
+    logo: seznamLogo,
   },
 ];
 const skills = cs
@@ -362,17 +370,17 @@ const skills = cs
         {experience.map((e) => (
           <li>
             <span class="meta timeline__when">
-              {e.when.split(' – ').map((date, i) => (
+              {e.when.split(' – ').map((date, i, dates) => (
                 <span>
                   {date}
-                  {i === 0 ? ' –' : ''}
+                  {i < dates.length - 1 ? ' –' : ''}
                 </span>
               ))}
             </span>
             <div>
               <h3 class="timeline__role">
                 {e.role}{' '}
-                <span class="muted">
+                <span class:list={['muted', { timeline__company: e.org === 'Seznam.cz' }]}>
                   ·{' '}
                   {e.logo && (
                     <Image
@@ -757,6 +765,14 @@ const skills = cs
   .timeline__role .muted {
     font-weight: 400;
     font-stretch: 100%;
+  }
+
+  .timeline__company {
+    white-space: nowrap;
+  }
+
+  .timeline__company .timeline__mark {
+    border-radius: 50%;
   }
 
   .timeline__logo {

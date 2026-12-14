@@ -1,21 +1,32 @@
 import type { Lang } from '../i18n';
 
-export const careerWindow = { start: 2021, end: 2027 };
+export const careerWindow = { start: 2021, recent: 2023, end: 2028 };
+
+// Both labels use the transition month. The last full month at OKsystem is January.
+export const oksystemWhen = { cs: 'červen 2025 – únor 2027', en: 'Jun 2025 – Feb 2027' };
+export const seznam = {
+  start: '2027-02',
+  role: { cs: 'AI produktový manažer', en: 'AI Product Manager' },
+  when: { cs: 'Od února 2027', en: 'From Feb 2027' },
+};
 
 const monthIndex = (date: string) => {
   const [year, month] = date.split('-').map(Number);
   return year! * 12 + month! - 1;
 };
 
-export const careerRange = (start: string, end: string | null) => {
-  const first = careerWindow.start * 12;
+export const careerRange = (start: string, end: string | null, firstYear = careerWindow.start) => {
+  const first = firstYear * 12;
   const last = careerWindow.end * 12;
-  const from = Math.max(first, Math.min(last, monthIndex(start)));
+  const begin = monthIndex(start);
+  const from = Math.max(first, Math.min(last, begin));
   // A named end month includes the whole month; ongoing work reaches the chart edge.
   const to = end === null ? last : Math.max(from, Math.min(last, monthIndex(end) + 1));
+  const position = ((from - first) / (last - first)) * 100;
   return {
-    start: ((from - first) / (last - first)) * 100,
-    duration: ((to - from) / (last - first)) * 100,
+    clipped: begin < first && to > first,
+    start: position,
+    duration: to === last ? 100 - position : ((to - from) / (last - first)) * 100,
   };
 };
 
@@ -39,8 +50,9 @@ export const getExperience = (lang: Lang) => {
     },
     {
       start: '2025-06',
-      end: null,
+      end: '2027-01',
       label: 'AI / Full-Stack · OKsystem',
+      when: oksystemWhen[lang],
       logo: 'oksystem' as const,
     },
     {
@@ -54,8 +66,17 @@ export const getExperience = (lang: Lang) => {
       end: '2026-10',
       label: cs ? 'Bezpečnost AI a red teaming' : 'AI Safety & Red Teaming',
     },
+    {
+      start: seznam.start,
+      end: null,
+      label: `${seznam.role[lang]} · Seznam.cz`,
+      logo: 'seznam' as const,
+      when: seznam.when[lang],
+    },
   ].map((entry) => ({
     ...entry,
-    when: `${formatMonth(entry.start)} – ${entry.end === null ? (cs ? 'dosud' : 'present') : formatMonth(entry.end)}`,
+    when:
+      entry.when ??
+      `${formatMonth(entry.start)} – ${entry.end === null ? (cs ? 'dosud' : 'present') : formatMonth(entry.end)}`,
   }));
 };
