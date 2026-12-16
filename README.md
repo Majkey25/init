@@ -30,9 +30,25 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 
 ## Editing
 
-Projects live in [`src/data/projects.yaml`](src/data/projects.yaml), validated by a Zod schema in
-[`src/content.config.ts`](src/content.config.ts): a featured project without problem, approach,
-result and `as_of` fails the build. A project's page URL comes from its name.
+### Adding a project
+
+Write the English and Czech versions together. Both need a problem, an approach, a result and an `as_of` value. Each entry also needs at least one HTTPS link. Use `featured` to supply the gallery order and area.
+
+```mermaid
+flowchart TD
+    YAML["projects.yaml"] --> Validate["Validate both languages"]
+    Validate --> List["Work index"]
+    Validate --> Choice{"Featured?"}
+    Choice -->|Yes| Gallery["Home gallery and project page"]
+    List --> Build["Static output"]
+    Gallery --> Build
+    Build --> Check["Check sitemap coverage"]
+```
+
+A project's page URL comes from its name. When renaming one, check incoming links as well as the new page. Compare [the project records](src/data/projects.yaml) with [the schema](src/content.config.ts) if the build fails.
+
+### Checking the output
+
 After a build, `python3 scripts/check_sitemap.py dist` checks that the sitemap
 covers every indexable page. CI runs this check on the generated site.
 
@@ -47,7 +63,7 @@ Astro's built-in client router prefetches internal pages and swaps their content
 reload. Page listeners, animation loops and pending chat work are released before each swap;
 theme choice and saved conversations survive, and each incoming heading still decodes.
 An open tab reloads once when CI deploys a new revision, keeping its scripts consistent.
-The current release serves the site with the assistant off. The manual `Deploy to Cloudflare`
+The manual `Deploy to Cloudflare`
 workflow defaults to static assets and requires the shared CodeQL gate, audits, types, tests
 and build before deployment. Its `enable_ai` input enables the configured assistant only after
 the account, retrieval and security release checks pass. Both modes use immutable caching and security headers
