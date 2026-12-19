@@ -31,10 +31,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@fontsource-variable/mona-sans": "5.3.0",
+    "@fontsource-variable/mona-sans": "5.3.1",
     "@lhci/cli": "0.16.1",
-    "@types/node": "^24.19.4",
-    "prettier": "^3.10.2",
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
   },
