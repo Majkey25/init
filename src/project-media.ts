@@ -1,9 +1,14 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from './i18n';
+import littleAI from './assets/projects/little-ai.png';
+import horizons from './assets/projects/pixel-horizons.png';
+import seliaCam from './assets/projects/seliacam.png';
 import analyzer from './assets/projects/music-analyzer.png';
 import bass from './assets/projects/bass-foundry.png';
 import airwave from './assets/projects/airwave-revival.png';
+import factory from './assets/projects/little-clip-factory.png';
 import margin from './assets/projects/margin.png';
+import cameras from './assets/projects/local-camera-wall.jpg';
 import board from './assets/projects/project-board.webp';
 import scan from './assets/projects/seliascan.png';
 import tuner from './assets/projects/intoniva.png';
@@ -21,6 +26,31 @@ export const projectMedia: Record<
     }
   | undefined
 > = {
+  'Little AI': {
+    image: littleAI,
+    alt: {
+      en: 'A diagram connects text to the next token above a list of interactive AI lessons.',
+      cs: 'Schéma ukazuje cestu od textu k dalšímu tokenu. Pod ním je přehled interaktivních lekcí o AI.',
+    },
+    source: 'https://majkey25.github.io/little-ai/',
+  },
+  'Pixel Horizons': {
+    image: horizons,
+    alt: {
+      en: 'A pixel art whale swims through moonlit clouds towards a lighthouse in the Cloudwake theme.',
+      cs: 'V motivu Cloudwake pluje pixelová velryba mezi mraky osvětlenými měsícem k majáku.',
+    },
+    source:
+      'https://github.com/Majkey25/t3-pixel-themes/blob/HEAD/assets/scenes/pixel-horizons-cloudwake-dark.png',
+  },
+  SeliaCam: {
+    image: seliaCam,
+    alt: {
+      en: 'SeliaCam illustration showing the same lighthouse and sailboat on a phone and a computer monitor.',
+      cs: 'Ilustrace SeliaCam se stejným záběrem majáku a plachetnice na telefonu a monitoru počítače.',
+    },
+    source: 'https://github.com/Majkey25/SeliaCam/blob/HEAD/docs/media/preview.png',
+  },
   'Music Analyzer': {
     image: analyzer,
     alt: {
@@ -45,6 +75,14 @@ export const projectMedia: Record<
     },
     source: 'https://github.com/Majkey25/airwave-revival/blob/HEAD/docs/speed.png',
   },
+  'Little Clip Factory': {
+    image: factory,
+    alt: {
+      en: 'Two presses feed paperclips onto a conveyor while drones collect resources in a nearby forest.',
+      cs: 'Dva lisy pokládají kancelářské sponky na pás a drony sbírají suroviny v nedalekém lese.',
+    },
+    source: 'https://majkey25.github.io/little-clip-factory/',
+  },
   Margin: {
     image: margin,
     alt: {
@@ -52,6 +90,14 @@ export const projectMedia: Record<
       cs: 'Vlevo zdrojový text v Markdownu, vpravo náhled stejných nadpisů a seznamů.',
     },
     source: 'https://github.com/Majkey25/margin-md/blob/HEAD/docs/images/editor.png',
+  },
+  'Local Camera Wall': {
+    image: cameras,
+    alt: {
+      en: 'A large workshop view beside two smaller sample feeds showing the entrance and car park.',
+      cs: 'Velký záběr dílny vedle dvou menších ukázkových záběrů na vstup a parkoviště.',
+    },
+    source: 'https://github.com/Majkey25/local-camera-wall/blob/HEAD/docs/dashboard.jpg',
   },
   'Project board': {
     image: board,

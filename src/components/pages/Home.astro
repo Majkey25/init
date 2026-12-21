@@ -19,8 +19,7 @@ const { lang } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
 const href = (path = '') => siteHref(path, lang);
-const projects = await getCases();
-const selected = projects
+const selected = (await getCases())
   .filter((project) => project.featured && projectMedia[project.name])
   .map((project) => projectText(project, lang));
 const pages = [
@@ -197,10 +196,7 @@ const pages = [
         </ol>
       </div>
       <a class="action-link more" href={href('work/')} data-glitch>
-        <GlitchText
-          text={cs ? `Všech ${projects.length} projektů` : `All ${projects.length} projects`}
-        />{' '}
-        <Arrow />
+        <GlitchText text={t.allProjects} /> <Arrow />
       </a>
     </div>
   </section>
