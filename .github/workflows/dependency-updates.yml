@@ -15,7 +15,7 @@ jobs:
       pull-requests: write
       checks: read
       statuses: read
-    uses: Majkey25/Project-Guard/.github/workflows/dependency-context.yml@51e9539ac4e51af8b5405e39712b77fc92ebcc44
+    uses: Majkey25/Project-Guard/.github/workflows/dependency-context.yml@10db2bd47b98e120306f271d7974555f87add4df
 
   patch-merge:
     needs: context
