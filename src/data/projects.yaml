@@ -1,6 +1,6 @@
 # Projects shown on the site. Order in this file is the order inside each group on /work/.
-# featured: order + area put a selected project on the home page.
-# problem + approach + result + as_of give a project its own case page.
+# featured.order sets the project sequence. Add a matching image in project-media.ts for the gallery.
+# featured.area optionally overrides the English group label on detail pages.
 # as_of dates the result, because versions and numbers change.
 
 - name: CzechCore
@@ -20,23 +20,6 @@
   as_of: Sep 2026
   links:
     - { label: Repository, href: 'https://github.com/Majkey25/CzechCore' }
-
-- name: Music Analyzer
-  cs:
-    kind: Rozdělení a mix šesti zvukových stop
-    problem: Procvičovat nebo rozebírat jeden part nahrané skladby je obtížné, když jsou všechny nástroje v jednom smíchaném souboru.
-    approach: Webová aplikace ve Flasku postavená na knihovnách jako Librosa, Spleeter a Demucs rozdělí nahraný soubor MP3 nebo WAV na šest stop pro zpěv, kytaru, baskytaru, klavír, bicí a ostatní nástroje.
-    result: Každou stopu lze zesílit, ztlumit nebo poslechnout samostatně, upravit tempo a upravené stopy stáhnout. Import z YouTube, změna výšky tónu, akordy a notový zápis jsou v README vedené jako plánované, zatím nehotové funkce.
-    as_of: listopad 2026
-  group: ai
-  kind: Six-stem separation and mixing
-  stack: [Python]
-  problem: Practising or studying one part of a recorded song is hard when every instrument sits in a single mixed file.
-  approach: A Flask web app built with libraries such as Librosa, Spleeter and Demucs splits an uploaded MP3 or WAV file into six stems for vocals, guitar, bass, piano, drums and everything else.
-  result: Each stem can be turned up, muted or isolated, the tempo adjusted and the edited tracks downloaded. YouTube import, pitch shifting, chord display and sheet music are marked in the README as planned, not built.
-  as_of: Nov 2026
-  links:
-    - { label: Repository, href: 'https://github.com/StudentTraineeCenter/music-analyzer' }
 
 - name: Transcriber
   cs:
@@ -82,13 +65,51 @@
   group: ai
   kind: Prompts and tests for AI agents
   stack: [Python, Markdown]
-  featured: { order: 4, area: AI and language }
+  featured: { order: 11, area: AI and language }
   problem: Most prompt collections gather clever phrases. A prompt a team relies on needs a clear contract and a way to check what comes back.
   approach: The skill turns a rough request into a prompt contract (objective, context, task, constraints, output format, verification and failure handling), following current OpenAI, Anthropic and Google guidance. Coding prompts are routed by the repository evidence that is available instead of invented details.
   result: Installs as a skill in ChatGPT, Codex and Claude Code. It ships a heuristic prompt linter and a generator for eval starter manifests, and for important prompts it pushes eval cases and iteration instead of guessing.
   as_of: Sep 2026
   links:
     - { label: Repository, href: 'https://github.com/Majkey25/prompt-engineering-skill' }
+
+- name: Music Analyzer
+  cs:
+    kind: Přepis nahrávek do not a tabulatur
+    problem: V hotové nahrávce se basová linka snadno ztratí mezi kytarami a bicími. I když jsou tóny slyšet, při jiném ladění se hrají na jiných pražcích.
+    approach: Music Analyzer začal jako můj závěrečný projekt v programu STC. Dnes umí na počítači oddělit nástroje, přepsat vybranou stopu do not a rozložit tóny na hmatník podle ladění a počtu pražců.
+    result: Přesnost přepisu závisí na mixu. Můžu opravit jednotlivé tóny, ztlumit původní basu a zahrát si se zbytkem kapely. Upravený part lze uložit jako MIDI, MusicXML nebo textovou tabulaturu.
+    as_of: prosinec 2026
+  group: audio
+  kind: Sheet music and tabs from a recording
+  stack: [Python, FFmpeg, Verovio]
+  featured: { order: 1 }
+  problem: Guitars and drums can bury a bass line in a finished mix. Even when the notes are clear, changing the tuning changes where to play them on the fretboard.
+  approach: Music Analyzer started as my final project at STC. It now separates instruments on my computer, transcribes a selected track and maps the notes to the strings and frets available in my tuning.
+  result: I can correct individual notes, mute the original bass and play along with the band. Accuracy depends on the mix. I can export the edited part as MIDI, MusicXML or plain text tabs.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/music-analyzer/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/music-analyzer' }
+
+- name: Bass Foundry
+  cs:
+    kind: Dvoukanálový VST3 efekt pro baskytaru
+    problem: Do sloky se může hodit kulatý zvuk basy hrané prsty a do refrénu zkreslení. Při přepnutí je potřeba zachovat nastavení obou zvuků.
+    approach: V pluginu Bass Foundry má každý kanál vlastní nastavení. Na kanálu Clean si připravím čistý zvuk, na Dirty nastavím zkreslení a přepnutí můžu načasovat přímo v nahrávacím programu.
+    result: Mezi zvuky můžu přepnout jediným tlačítkem. Ve verzi pro Windows si můžu zobrazit ručičkové měřáky, křivku ekvalizéru nebo šest základních tahových ovladačů.
+    as_of: prosinec 2026
+  group: audio
+  kind: A two-channel VST3 effect for bass guitar
+  stack: [C++20, JUCE, VST3]
+  featured: { order: 2 }
+  problem: A verse might need a round fingerstyle tone and the chorus a distorted bass. I want to switch between them without losing either sound.
+  approach: I gave the Clean and Dirty channels independent settings. I can dial in the two sounds separately and automate the switch in my recording software.
+  result: One button changes the tone mid-song. The Windows plug-in lets me work with analogue meters, an interactive EQ curve or a simpler view with six faders.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/Bass-Foundry/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/Bass-Foundry' }
 
 - name: Project-Guard
   cs:
@@ -151,7 +172,7 @@
   group: web
   kind: Separates project phases from deployed versions
   stack: [React 19, TypeScript, Cloudflare Workers, D1]
-  featured: { order: 1, area: Backend and web }
+  featured: { order: 6, area: Backend and web }
   source: private
   problem: A kanban card can say "testing", but it cannot say that 1.4 is in testing while 1.3 runs in production.
   approach: Projects move through custom columns while their target, test and production versions are tracked separately. Board content is encrypted with AES-256-GCM, sign-in uses a GitHub App with OAuth PKCE, and agents get scoped, expiring API tokens that never exceed their creator's permissions.
@@ -189,7 +210,7 @@
   group: web
   kind: Website for the band I play bass in
   stack: [Astro 7, Pages CMS, GitHub Actions]
-  featured: { order: 6, area: Backend and web }
+  featured: { order: 9, area: Backend and web }
   problem: The band needed a site its members can update themselves, with no server to look after.
   approach: A static Astro site on GitHub Pages. Shows, releases and the line-up live in YAML, edited through Pages CMS and validated at build time, so a broken edit never goes live. Each show gets its own page and calendar file.
   result: The daily build moves past shows to the archive. Fans can still use the original URL to look up the venue and any published line-up. The build also checks links between the English and Czech versions before deployment.
@@ -208,7 +229,7 @@
   group: web
   kind: Bilingual glass workshop website
   stack: [Astro 7, TypeScript, Pages CMS, GitHub Actions]
-  featured: { order: 7, area: Backend and web }
+  featured: { order: 10, area: Backend and web }
   problem: A glass workshop in Uherský Brod needed its old product links to keep working and a way to update opening hours without editing code.
   approach: A static Czech and English Astro site with YAML content edited through Pages CMS. Local optimized photographs, category filters and product-specific galleries show the work, while opening hours and dated notices stay editable.
   result: Live on skloservis-brod.cz with keyboard-accessible galleries and an enquiry form. GitHub Actions validates content, checks types and runs tests before building and publishing to GitHub Pages.
@@ -306,6 +327,25 @@
     - { label: Open, href: 'https://majkey25.github.io/petrteply/' }
     - { label: Repository, href: 'https://github.com/Majkey25/petrteply' }
 
+- name: Airwave Revival
+  cs:
+    kind: Offline mapy pro lyžařské brýle Oakley Airwave
+    problem: Na svahu se v rukavicích špatně ovládá telefon. Rychlost a cestu k další lanovce je praktické vidět přímo v brýlích i bez mobilního signálu.
+    approach: Pro displej Recon Snow2 v brýlích Oakley Airwave 1.5 jsem napsal aplikaci s rychloměrem, kompasem a mapami pěti areálů. Mezi obrazovkami se přepíná ovladačem na rukavici.
+    result: Po jízdě si můžu trasu prohlédnout na offline mapě v telefonu nebo ji uložit do GPX. Ověřená je jen kombinace Snow2 a firmwaru Recon 3.0, sestavení 6766.
+    as_of: prosinec 2026
+  group: android
+  kind: Offline ski maps for Oakley Airwave goggles
+  stack: [Java, Android, GPX]
+  featured: { order: 3, area: Android apps }
+  problem: A phone is awkward to use with ski gloves on. A display inside the goggles can show speed and the route to the next lift even without mobile service.
+  approach: I built a speedometer, compass and maps of five ski areas for the Recon Snow2 display in Oakley Airwave 1.5 goggles. A glove remote switches between screens.
+  result: After a run I can view the route on an offline map on my phone or export it as GPX. Testing covered only Snow2 with Recon 3.0 build 6766.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/airwave-revival/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/airwave-revival' }
+
 - name: SeliaScan
   cs:
     kind: Skener dokumentů s OCR pro Android
@@ -317,7 +357,7 @@
   group: android
   kind: Android document scanner with on-device OCR
   stack: [Kotlin, Jetpack Compose, ML Kit]
-  featured: { order: 2, area: Android apps }
+  featured: { order: 4, area: Android apps }
   problem: Scanning a document on Android should not need an account or a file manager.
   approach: Google's ML Kit document scanner handles capture. On-device OCR, redaction burned into a protected revision, reusable signatures and stamps, and orientation fixes applied only when the angle of the text lines gives reliable evidence.
   result: Version 1.8.2 for Android 10 and newer, MIT-licensed on GitHub with every feature unlocked, no Internet permission of its own, five interface languages.
@@ -336,7 +376,7 @@
   group: android
   kind: A forecast that names its sources
   stack: [Kotlin, Jetpack Compose]
-  featured: { order: 5, area: Android apps }
+  featured: { order: 8, area: Android apps }
   problem: Weather models disagree and a single forecast hides it. Czech users also expect ČHMÚ data.
   approach: The app requests several model families and computes a robust median on the device when at least three values exist. It adds ČHMÚ ALADIN for Czech locations, observed radar, DWD ICON maps and a five-year NASA POWER archive, and the details screen lists which models contributed.
   result: In a 313-case temperature replay a three-model median had a lower pooled error than Open-Meteo Best Match. The report keeps the station-level failures, and the app makes no claim of superior accuracy.
@@ -359,7 +399,7 @@
   group: android
   kind: Offline instrument tuner
   stack: [Kotlin, Jetpack Compose, audio DSP]
-  featured: { order: 3, area: Android apps }
+  featured: { order: 7, area: Android apps }
   problem: A tuner should open on the tuner, without an account, ads or network.
   approach: Auto, manual and chromatic modes, presets for guitars, basses, ukulele and the violin family, an adjustable A4 reference, on-device tempo detection and chord analysis of local audio files. Feedback rejection limits the in-tune chime feeding back into detection.
   result: Free on Google Play with every feature included and no network permission at all.
@@ -494,6 +534,25 @@
   as_of: Nov 2026
   links:
     - { label: Repository, href: 'https://github.com/Majkey25/SumRead' }
+
+- name: Margin
+  cs:
+    kind: Markdown editor s živým náhledem v Chromu
+    problem: Při psaní README chci hned vidět, jak se na GitHubu zobrazí tabulka nebo diagram, ještě než soubor nahraju.
+    approach: Rozšíření otevře místní soubor a vedle zdrojového textu zobrazuje náhled. Pro diagramy používá Mermaid a pro matematické vzorce KaTeX. Obě knihovny načte až ve chvíli, kdy se k nim v dokumentu přiblížím.
+    result: Tabulky, diagramy i vzorce můžu zkontrolovat offline a změny uložit zpátky do souboru. Z panelu nástrojů se vrátím do otevřeného dokumentu, aniž bych přišel o rozepsaný text.
+    as_of: prosinec 2026
+  group: extensions
+  kind: A Markdown editor with live preview in Chrome
+  stack: [TypeScript, Manifest V3, Mermaid, KaTeX]
+  featured: { order: 5 }
+  problem: When I write a README, I want to see how a table or diagram will look on GitHub before I push the file.
+  approach: Margin opens a local file and renders a preview beside the source. It loads Mermaid for diagrams and KaTeX for equations only when those parts of the document come into view.
+  result: I can check tables, diagrams and equations offline and save changes to the same file. Clicking the toolbar icon takes me back to my open document with my edits intact.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/margin-md/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/margin-md' }
 
 - name: Tab equalizer
   cs:

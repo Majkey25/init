@@ -51,7 +51,7 @@ export const DOCUMENTS = [
   'https://raw.githubusercontent.com/Majkey25/youtube-skipper/main/README.md',
   'https://raw.githubusercontent.com/Majkey25/zpevnicek/master/README.md',
   'https://raw.githubusercontent.com/Majkey25/Selia-Weather/main/research/README.md',
-  'https://raw.githubusercontent.com/StudentTraineeCenter/music-analyzer/main/README.md',
+  'https://raw.githubusercontent.com/Majkey25/music-analyzer/main/README.md',
 ];
 
 /**

@@ -83,6 +83,7 @@ export const groupLabels = {
   en: groups,
   cs: {
     ai: 'AI a jazyk',
+    audio: 'Hudba a zvuk',
     tools: 'Vývojářské nástroje',
     web: 'Web',
     android: 'Android',
@@ -93,6 +94,7 @@ export const groupLabels = {
 
 const linkLabels: Record<string, string> = {
   Repository: 'Repozitář',
+  Download: 'Stáhnout',
   'Live app': 'Otevřít aplikaci',
   Showcase: 'Prezentace',
   'Open the lab': 'Otevřít laboratoř',

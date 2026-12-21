@@ -32,6 +32,7 @@ export const profile = {
 
 export const groups = {
   ai: 'AI and language',
+  audio: 'Music and audio',
   tools: 'Developer tools',
   web: 'Web',
   android: 'Android',

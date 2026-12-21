@@ -8,7 +8,7 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 
 ## What is here
 
-- **Home**: a short introduction, six selected projects in a gallery driven by page scrolling, and links to the full pages. The gallery pins while scrolling sideways; reduced motion and short viewports use native horizontal scrolling.
+- **Home** has a short introduction, a gallery of selected projects and links to the full pages. The gallery pins while scrolling sideways. Reduced motion and short viewports use native horizontal scrolling.
 - **/services/**: AI strategy, integration, training, software development and working approach.
 - **/about/**: biography, experience, education, skills, credentials and music.
 - **/contact/**: project enquiries, the contact form and protected email controls.
@@ -32,14 +32,14 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 
 ### Adding a project
 
-Write the English and Czech versions together. Both need a problem, an approach, a result and an `as_of` value. Each entry also needs at least one HTTPS link. Use `featured` to supply the gallery order and area.
+Write the English and Czech versions together. Both need a problem, an approach, a result and an `as_of` value. Each entry also needs at least one HTTPS link. Every project gets a detail page. Set `featured.order` to put it first in the project sequence. A featured project appears in the home gallery when its name also has an entry in [project media](src/project-media.ts).
 
 ```mermaid
 flowchart TD
     YAML["projects.yaml"] --> Validate["Validate both languages"]
-    Validate --> List["Work index"]
-    Validate --> Choice{"Featured?"}
-    Choice -->|Yes| Gallery["Home gallery and project page"]
+    Validate --> List["Work index and project pages"]
+    Validate --> Choice{"Featured with an image?"}
+    Choice -->|Yes| Gallery["Home gallery"]
     List --> Build["Static output"]
     Gallery --> Build
     Build --> Check["Check sitemap coverage"]
