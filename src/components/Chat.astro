@@ -26,6 +26,8 @@ const media = await Promise.all(
     return [
       (async () => {
         const image = await getImage({ src: item.image, width: 640, format: 'webp' });
+        // A screenshot can come from the live demo while citations point to the repository.
+        const repository = data.links.find((link) => link.href.startsWith('https://github.com/'));
         return {
           name: data.name,
           alt: item.alt[lang],
@@ -33,7 +35,11 @@ const media = await Promise.all(
           width: Number(image.attributes.width),
           height: Number(image.attributes.height),
           href: href(`work/${slug(data.name)}/`, lang),
-          repo: new URL(item.source).pathname.split('/').slice(0, 3).join('/').toLowerCase(),
+          repo: new URL(repository?.href ?? item.source).pathname
+            .split('/')
+            .slice(0, 3)
+            .join('/')
+            .toLowerCase(),
         };
       })(),
     ];

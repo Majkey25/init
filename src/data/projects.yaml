@@ -3,6 +3,25 @@
 # featured.area optionally overrides the English group label on detail pages.
 # as_of dates the result, because versions and numbers change.
 
+- name: Little AI
+  cs:
+    kind: Interaktivní průvodce umělou inteligencí
+    problem: Kolik tokenů zabere slovo „čaj“? Počet písmen nestačí a různé modely můžou stejné slovo rozdělit jinak.
+    approach: V jedné z lekcí si můžete napsat vlastní větu, přepnout mezi dvěma slovníky a prohlédnout si bajty a číslo každého tokenu. Výpočet běží přímo v prohlížeči.
+    result: Průvodce je celý v češtině i angličtině. V dalších lekcích si můžete třeba změnit váhu vstupu do neuronu a sledovat, jak se změní jeho výstup.
+    as_of: prosinec 2026
+  group: ai
+  kind: An interactive guide to how AI works
+  stack: [TypeScript, React, js-tiktoken]
+  featured: { order: 1 }
+  problem: How many tokens does the Czech word “čaj” take up? Counting letters won’t tell you, and different models can split the same word in different places.
+  approach: I built a lesson where you can type a sentence, switch between two vocabularies and inspect the bytes and ID of each token. The browser does the calculation locally.
+  result: The whole guide is available in English and Czech. In another lesson, you can change the weight of an input to a neuron and watch its output change.
+  as_of: Dec 2026
+  links:
+    - { label: Open, href: 'https://majkey25.github.io/little-ai/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/little-ai' }
+
 - name: CzechCore
   cs:
     kind: Offline oprava české gramatiky
@@ -65,7 +84,7 @@
   group: ai
   kind: Prompts and tests for AI agents
   stack: [Python, Markdown]
-  featured: { order: 11, area: AI and language }
+  featured: { order: 16, area: AI and language }
   problem: Most prompt collections gather clever phrases. A prompt a team relies on needs a clear contract and a way to check what comes back.
   approach: The skill turns a rough request into a prompt contract (objective, context, task, constraints, output format, verification and failure handling), following current OpenAI, Anthropic and Google guidance. Coding prompts are routed by the repository evidence that is available instead of invented details.
   result: Installs as a skill in ChatGPT, Codex and Claude Code. It ships a heuristic prompt linter and a generator for eval starter manifests, and for important prompts it pushes eval cases and iteration instead of guessing.
@@ -83,7 +102,7 @@
   group: audio
   kind: Sheet music and tabs from a recording
   stack: [Python, FFmpeg, Verovio]
-  featured: { order: 1 }
+  featured: { order: 4 }
   problem: Guitars and drums can bury a bass line in a finished mix. Even when the notes are clear, changing the tuning changes where to play them on the fretboard.
   approach: Music Analyzer started as my final project at STC. It now separates instruments on my computer, transcribes a selected track and maps the notes to the strings and frets available in my tuning.
   result: I can correct individual notes, mute the original bass and play along with the band. Accuracy depends on the mix. I can export the edited part as MIDI, MusicXML or plain text tabs.
@@ -102,7 +121,7 @@
   group: audio
   kind: A two-channel VST3 effect for bass guitar
   stack: [C++20, JUCE, VST3]
-  featured: { order: 2 }
+  featured: { order: 5 }
   problem: A verse might need a round fingerstyle tone and the chorus a distorted bass. I want to switch between them without losing either sound.
   approach: I gave the Clean and Dirty channels independent settings. I can dial in the two sounds separately and automate the switch in my recording software.
   result: One button changes the tone mid-song. The Windows plug-in lets me work with analogue meters, an interactive EQ curve or a simpler view with six faders.
@@ -110,6 +129,24 @@
   links:
     - { label: Download, href: 'https://github.com/Majkey25/Bass-Foundry/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/Bass-Foundry' }
+
+- name: File Lock
+  cs:
+    kind: Šifrování jednotlivých souborů v terminálu
+    problem: Když chci uložit jeden soukromý dokument na sdílený disk, chci ho zašifrovat přímo na počítači a otevřít ho i na jiném systému.
+    approach: V terminálu vyberu soubor a zadám heslo. File Lock vytvoří soubor ve formátu age a před odstraněním původního souboru výsledek ověří.
+    result: Soubor můžu přenést mezi Windows, Linuxem a macOS. K otevření potřebuji původní heslo. Aplikace ho neumí obnovit.
+    as_of: prosinec 2026
+  group: tools
+  kind: File encryption from the terminal
+  stack: [Go, age]
+  problem: I want to put a private document on a shared drive and open it later on a different operating system.
+  approach: I select the file in a terminal menu and enter a passphrase. File Lock writes an age file and verifies the output before removing the original.
+  result: I can move the encrypted file between Windows, Linux and macOS. Opening it requires the original passphrase. There is no password reset.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/File-Lock/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/File-Lock' }
 
 - name: Project-Guard
   cs:
@@ -162,6 +199,81 @@
   links:
     - { label: Repository, href: 'https://github.com/Majkey25/ByteNoise' }
 
+- name: Pixel Horizons
+  cs:
+    kind: Animované motivy pro T3 Code
+    problem: Na samotném obrázku krajiny těžko poznám, jestli přes něj půjde dobře číst kód, postranní panel nebo výpis z terminálu.
+    approach: Ke každému motivu jsem připravil světlou a tmavou scénu. V galerii si přes obrázek můžete zapnout ukázku prostředí T3 Code, která používá stejné soubory motivu jako samotná aplikace.
+    result: Před stažením si můžete vyzkoušet čitelnost obou variant. Odkaz na náhled zachová scénu, světlý nebo tmavý režim i zobrazení pracovního prostředí.
+    as_of: prosinec 2026
+  group: web
+  kind: Animated pixel art themes for T3 Code
+  stack: [JavaScript, WebP, Python]
+  featured: { order: 2 }
+  problem: A landscape can look great on its own and still make it hard to read code, sidebar labels or terminal output.
+  approach: I paired each scene with light and dark artwork. The gallery can overlay a simulated T3 Code workspace that reads the same theme files as the app.
+  result: You can check both versions against code and terminal text before downloading a theme. A shared link opens the same scene, colour scheme and workspace view.
+  as_of: Dec 2026
+  links:
+    - { label: Open, href: 'https://majkey25.github.io/t3-pixel-themes/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/t3-pixel-themes' }
+
+- name: Little Clip Factory
+  cs:
+    kind: Hra o automatizaci výroby a jejích následcích
+    problem: Co se stane, když je jediným cílem továrny vyrobit co nejvíc kancelářských sponek?
+    approach: Hráč nejdřív ohýbá drát ručně. Za utržené peníze pořídí lisy a časem i drony, které získávají suroviny na další drát. Vedle výrobní linky vidí, jak zásoby ubývají.
+    result: Hra má dva konce. Hráč může suroviny vyčerpat, nebo omezit těžbu, nechat zásoby obnovovat a přitom splnit výrobní cíl.
+    as_of: prosinec 2026
+  group: web
+  kind: A game about automating a paperclip factory
+  stack: [JavaScript, Canvas, Vite]
+  featured: { order: 7 }
+  problem: What happens when the only goal of a factory is to make as many paperclips as possible?
+  approach: The player starts by bending wire by hand. Sales pay for presses and eventually drones that harvest resources for more wire. The factory floor and the shrinking supply of resources are visible side by side.
+  result: The game has two endings. Players can exhaust the supply or limit harvesting, let resources recover and still meet the production target.
+  as_of: Dec 2026
+  links:
+    - { label: Open, href: 'https://majkey25.github.io/little-clip-factory/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/little-clip-factory' }
+
+- name: Local Camera Wall
+  cs:
+    kind: Živé náhledy síťových kamer v prohlížeči
+    problem: Při sledování dílny chci mít velký obraz pracovního stolu a zároveň vidět, kdo přijíždí na parkoviště nebo vchází do budovy.
+    approach: Na počítači s Windows přijímá go2rtc obraz z kamer přes RTSP. V prohlížeči můžu jednotlivé záběry přesouvat a měnit jejich velikost. Rozložení se ukládá automaticky.
+    result: V jednom okně můžu sledovat až 24 kamer. Nastavení kamer i rozložení obrazovky lze přenést na další počítač v zašifrovaném souboru.
+    as_of: prosinec 2026
+  group: web
+  kind: A live camera dashboard for Windows
+  stack: [Node.js, React, go2rtc]
+  featured: { order: 10 }
+  problem: A workshop view needs enough space to see the workbench, but I also want to keep an eye on the entrance and car park.
+  approach: I used go2rtc on a Windows PC to receive RTSP streams from local cameras. I can drag and resize each feed in the browser, which saves the layout automatically.
+  result: One browser window can show up to 24 cameras. An encrypted export carries the camera settings and layout to another PC.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/local-camera-wall/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/local-camera-wall' }
+
+- name: Paste to Copy
+  cs:
+    kind: Uložení obsahu schránky do souboru
+    problem: Když mám snímek obrazovky ve schránce, musím kvůli uložení do souboru často otevřít editor.
+    approach: Po vložení na stránku prohlížeč nabídne stažení obrázku v dodaném formátu. Text a odkazy ukládá do textového souboru a vložené adresy neotevírá.
+    result: Snímek nebo poznámku si můžu uložit jediným vložením. Obsah schránky zůstává v zařízení a stránka neuchovává historii.
+    as_of: prosinec 2026
+  group: web
+  kind: Save clipboard contents as a file
+  stack: [Astro, JavaScript, Clipboard API]
+  problem: With a screenshot on the clipboard, I often have to open an editor just to save it as a file.
+  approach: Pasting into the page requests a download in the image format the browser supplies. Text and links go into a text file, so a pasted URL never opens.
+  result: I can save a screenshot or a note with a single paste. The clipboard contents stay on the device and the page keeps no history.
+  as_of: Dec 2026
+  links:
+    - { label: Open, href: 'https://majkey25.github.io/paste-to-copy/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/paste-to-copy' }
+
 - name: Project board
   cs:
     kind: Odděluje fáze projektu od nasazených verzí
@@ -172,7 +284,7 @@
   group: web
   kind: Separates project phases from deployed versions
   stack: [React 19, TypeScript, Cloudflare Workers, D1]
-  featured: { order: 6, area: Backend and web }
+  featured: { order: 11, area: Backend and web }
   source: private
   problem: A kanban card can say "testing", but it cannot say that 1.4 is in testing while 1.3 runs in production.
   approach: Projects move through custom columns while their target, test and production versions are tracked separately. Board content is encrypted with AES-256-GCM, sign-in uses a GitHub App with OAuth PKCE, and agents get scoped, expiring API tokens that never exceed their creator's permissions.
@@ -210,7 +322,7 @@
   group: web
   kind: Website for the band I play bass in
   stack: [Astro 7, Pages CMS, GitHub Actions]
-  featured: { order: 9, area: Backend and web }
+  featured: { order: 14, area: Backend and web }
   problem: The band needed a site its members can update themselves, with no server to look after.
   approach: A static Astro site on GitHub Pages. Shows, releases and the line-up live in YAML, edited through Pages CMS and validated at build time, so a broken edit never goes live. Each show gets its own page and calendar file.
   result: The daily build moves past shows to the archive. Fans can still use the original URL to look up the venue and any published line-up. The build also checks links between the English and Czech versions before deployment.
@@ -229,7 +341,7 @@
   group: web
   kind: Bilingual glass workshop website
   stack: [Astro 7, TypeScript, Pages CMS, GitHub Actions]
-  featured: { order: 10, area: Backend and web }
+  featured: { order: 15, area: Backend and web }
   problem: A glass workshop in Uherský Brod needed its old product links to keep working and a way to update opening hours without editing code.
   approach: A static Czech and English Astro site with YAML content edited through Pages CMS. Local optimized photographs, category filters and product-specific galleries show the work, while opening hours and dated notices stay editable.
   result: Live on skloservis-brod.cz with keyboard-accessible galleries and an enquiry form. GitHub Actions validates content, checks types and runs tests before building and publishing to GitHub Pages.
@@ -327,6 +439,25 @@
     - { label: Open, href: 'https://majkey25.github.io/petrteply/' }
     - { label: Repository, href: 'https://github.com/Majkey25/petrteply' }
 
+- name: SeliaCam
+  cs:
+    kind: Telefon s Androidem jako webkamera
+    problem: Když při videohovoru sklopím displej notebooku, abych ukázal něco na stole, skoro nevidím, s kým mluvím.
+    approach: SeliaCam přenáší obraz z telefonu do počítače přes USB nebo místní Wi-Fi. Na telefonu můžu přepínat mezi přední a zadní kamerou, obraz otočit nebo přiblížit.
+    result: Telefon můžu namířit na stůl a dál sledovat hovor na monitoru. Ve Windows se SeliaCam zobrazí jako kamera v kompatibilních 64bitových aplikacích s podporou DirectShow. V Linuxu využívá v4l2loopback a na macOS virtuální kameru OBS.
+    as_of: prosinec 2026
+  group: android
+  kind: An Android phone as a webcam
+  stack: [Camera2, MediaCodec, H.264, DirectShow]
+  featured: { order: 3, area: Android apps }
+  problem: To show something on my desk during a video call, I have to tilt the laptop screen until I can barely see the other person.
+  approach: SeliaCam streams video from the phone to the computer over USB or local Wi-Fi. On the phone I can switch between the front and rear cameras, rotate the picture or zoom in.
+  result: I can point the phone at my desk and keep the call in view. On Windows, SeliaCam appears as a camera in compatible 64-bit DirectShow apps. It uses v4l2loopback on Linux and OBS Virtual Camera on macOS.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/SeliaCam/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/SeliaCam' }
+
 - name: Airwave Revival
   cs:
     kind: Offline mapy pro lyžařské brýle Oakley Airwave
@@ -337,7 +468,7 @@
   group: android
   kind: Offline ski maps for Oakley Airwave goggles
   stack: [Java, Android, GPX]
-  featured: { order: 3, area: Android apps }
+  featured: { order: 6, area: Android apps }
   problem: A phone is awkward to use with ski gloves on. A display inside the goggles can show speed and the route to the next lift even without mobile service.
   approach: I built a speedometer, compass and maps of five ski areas for the Recon Snow2 display in Oakley Airwave 1.5 goggles. A glove remote switches between screens.
   result: After a run I can view the route on an offline map on my phone or export it as GPX. Testing covered only Snow2 with Recon 3.0 build 6766.
@@ -345,6 +476,42 @@
   links:
     - { label: Download, href: 'https://github.com/Majkey25/airwave-revival/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/airwave-revival' }
+
+- name: Selia Speak
+  cs:
+    kind: Offline diktování a předčítání na Androidu
+    problem: Při psaní zprávy chci nadiktovat odpověď a poslechnout si ji ještě před odesláním. Přepínání mezi klávesnicí, diktafonem a čtečkou mě zdržuje.
+    approach: Plovoucí mikrofon vloží přepis přímo do rozepsané zprávy. Předčítání se zapíná zvlášť a hlas si můžu vyzkoušet ještě před povolením přístupu k textu na obrazovce.
+    result: Po stažení modelů můžu diktovat i poslouchat text bez připojení k internetu. Pro češtinu a angličtinu jsou k dispozici hlasy Pocket TTS.
+    as_of: prosinec 2026
+  group: android
+  kind: Offline dictation and reading aloud on Android
+  stack: [Kotlin, Jetpack Compose, Pocket TTS]
+  problem: I want to dictate a reply and hear it back before sending it. Switching between a keyboard, a recorder and a reader interrupts the conversation.
+  approach: A floating microphone inserts the transcript directly into the message. Reading aloud is optional, and I can try a voice before granting access to the text on screen.
+  result: Once the models are downloaded, I can dictate and listen offline. Pocket TTS voices are available for both Czech and English.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/selia-speak/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/selia-speak' }
+
+- name: Selia Wake
+  cs:
+    kind: Vzdálené probouzení počítače přes Tailscale
+    problem: Když jsem mimo domov, spící počítač se přes Tailscale neozve. Povel k probuzení musí přijít z jeho místní sítě.
+    approach: Telefon pošle požadavek přes Tailscale spárovanému zařízení, které doma zůstává zapnuté. Třeba Raspberry Pi pak vyšle do místní sítě paket Wake-on-LAN.
+    result: Aplikace rozlišuje odeslání paketu a dostupnost počítače. Volitelná kontrola ověří, jestli vybraná služba odpovídá. Samotné probuzení závisí na hardwaru a jeho nastavení.
+    as_of: prosinec 2026
+  group: android
+  kind: Remote PC wake-up over Tailscale
+  stack: [Flutter, Go, Tailscale, Wake-on-LAN]
+  problem: When I’m away from home, a sleeping PC can’t answer a Tailscale request. The wake packet needs to come from a device on its local network.
+  approach: My phone sends a request over Tailscale to a paired device that stays on at home. That device, which can be a Raspberry Pi, sends the Wake-on-LAN packet locally.
+  result: The app confirms when the local device sends the packet. A separate, optional check tells me whether a service on the PC responds. Waking up still depends on the PC’s hardware and settings.
+  as_of: Dec 2026
+  links:
+    - { label: Website, href: 'https://majkey25.github.io/selia-wake/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/selia-wake' }
 
 - name: SeliaScan
   cs:
@@ -357,7 +524,7 @@
   group: android
   kind: Android document scanner with on-device OCR
   stack: [Kotlin, Jetpack Compose, ML Kit]
-  featured: { order: 4, area: Android apps }
+  featured: { order: 8, area: Android apps }
   problem: Scanning a document on Android should not need an account or a file manager.
   approach: Google's ML Kit document scanner handles capture. On-device OCR, redaction burned into a protected revision, reusable signatures and stamps, and orientation fixes applied only when the angle of the text lines gives reliable evidence.
   result: Version 1.8.2 for Android 10 and newer, MIT-licensed on GitHub with every feature unlocked, no Internet permission of its own, five interface languages.
@@ -376,7 +543,7 @@
   group: android
   kind: A forecast that names its sources
   stack: [Kotlin, Jetpack Compose]
-  featured: { order: 8, area: Android apps }
+  featured: { order: 13, area: Android apps }
   problem: Weather models disagree and a single forecast hides it. Czech users also expect ČHMÚ data.
   approach: The app requests several model families and computes a robust median on the device when at least three values exist. It adds ČHMÚ ALADIN for Czech locations, observed radar, DWD ICON maps and a five-year NASA POWER archive, and the details screen lists which models contributed.
   result: In a 313-case temperature replay a three-model median had a lower pooled error than Open-Meteo Best Match. The report keeps the station-level failures, and the app makes no claim of superior accuracy.
@@ -399,7 +566,7 @@
   group: android
   kind: Offline instrument tuner
   stack: [Kotlin, Jetpack Compose, audio DSP]
-  featured: { order: 7, area: Android apps }
+  featured: { order: 12, area: Android apps }
   problem: A tuner should open on the tuner, without an account, ads or network.
   approach: Auto, manual and chromatic modes, presets for guitars, basses, ukulele and the violin family, an adjustable A4 reference, on-device tempo detection and chord analysis of local audio files. Feedback rejection limits the in-tune chime feeding back into detection.
   result: Free on Google Play with every feature included and no network permission at all.
@@ -545,7 +712,7 @@
   group: extensions
   kind: A Markdown editor with live preview in Chrome
   stack: [TypeScript, Manifest V3, Mermaid, KaTeX]
-  featured: { order: 5 }
+  featured: { order: 9 }
   problem: When I write a README, I want to see how a table or diagram will look on GitHub before I push the file.
   approach: Margin opens a local file and renders a preview beside the source. It loads Mermaid for diagrams and KaTeX for equations only when those parts of the document come into view.
   result: I can check tables, diagrams and equations offline and save changes to the same file. Clicking the toolbar icon takes me back to my open document with my edits intact.
@@ -553,6 +720,24 @@
   links:
     - { label: Download, href: 'https://github.com/Majkey25/margin-md/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/margin-md' }
+
+- name: Page Copy
+  cs:
+    kind: Snímky a offline kopie celých webových stránek
+    problem: Na snímek obrazovky se dlouhá stránka nevejde. Když několik snímků spojím ručně, pořád v nich nemůžu vyhledávat text.
+    approach: Rozšíření pro Chromium načte i obrázky, které se objeví až při posouvání stránky. Potom nabídne snímek v původním rozlišení, text v Markdownu nebo archiv stránky.
+    result: Pro kontrolu vzhledu si můžu uložit PNG a pro práci s textem zkopírovat Markdown. Po dokončení se stránka vrátí na původní místo.
+    as_of: prosinec 2026
+  group: extensions
+  kind: Full-page screenshots and offline web archives
+  stack: [JavaScript, Manifest V3, Chrome DevTools Protocol]
+  problem: A long page won’t fit in one screen capture. Stitching several screenshots together still leaves me with text I can’t search.
+  approach: I built a Chromium extension that loads images as it scrolls through the page. It can capture the page at its original resolution, extract Markdown or save an offline archive.
+  result: I can keep a PNG for a visual review and copy the Markdown for editing. The extension restores my place on the page after capture.
+  as_of: Dec 2026
+  links:
+    - { label: Download, href: 'https://github.com/Majkey25/page-copy-extension/releases/latest' }
+    - { label: Repository, href: 'https://github.com/Majkey25/page-copy-extension' }
 
 - name: Tab equalizer
   cs:
