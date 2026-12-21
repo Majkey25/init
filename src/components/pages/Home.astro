@@ -1,12 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import portrait from '../../assets/matej-teply.png';
 import Arrow from '../Arrow.astro';
 import GlitchText from '../GlitchText.astro';
 import Workbench from '../Workbench.astro';
 import CareerTimeline from '../CareerTimeline.astro';
 import Base from '../../layouts/Base.astro';
+import { getCases } from '../../cases';
 import { chat, starters } from '../../chat';
 import { href as siteHref, slug } from '../../site';
 import { projectText, ui, type Lang } from '../../i18n';
@@ -19,11 +19,10 @@ const { lang } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
 const href = (path = '') => siteHref(path, lang);
-const projects = (await getCollection('projects')).map((entry) => projectText(entry.data, lang));
+const projects = await getCases();
 const selected = projects
   .filter((project) => project.featured && projectMedia[project.name])
-  .sort((a, b) => (a.featured?.order ?? 0) - (b.featured?.order ?? 0))
-  .slice(0, 6);
+  .map((project) => projectText(project, lang));
 const pages = [
   {
     path: 'services/',
@@ -654,6 +653,25 @@ const pages = [
   @media (width < 40rem) {
     .work-reel {
       --work-image-height: min(24svh, max(5rem, calc(100svh - 32rem)), 14rem);
+    }
+  }
+  @media (width >= 64rem) {
+    /* Fit three landscape projects between the gutters and keep the captions aligned. */
+    .work-reel {
+      --work-image-height: min(18vw, max(5rem, calc(100svh - 32rem)), 15.5rem);
+    }
+    .work-reel > li:not(.work-card--portrait) {
+      flex-basis: calc((100% - 2rem) / 3);
+    }
+    .work-scene {
+      display: grid;
+      grid-template: auto var(--work-image-height) auto 1fr / minmax(0, 1fr);
+    }
+    .work-scene__name {
+      font-size: min(2.85vw, 2.5rem);
+    }
+    .work-scene__image {
+      justify-self: center;
     }
   }
   @media (height < 50rem) {

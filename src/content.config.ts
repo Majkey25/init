@@ -41,13 +41,13 @@ const projects = defineCollection({
   schema: z.strictObject({
     name: text,
     formerly: text.optional(),
-    group: z.enum(['ai', 'tools', 'web', 'android', 'extensions', 'earlier']),
+    group: z.enum(['ai', 'audio', 'tools', 'web', 'android', 'extensions', 'earlier']),
     kind: text,
     stack: z.array(text).min(1),
     featured: z
       .strictObject({
         order: z.number().int().min(1),
-        area: z.enum(['AI and language', 'Backend and web', 'Android apps']),
+        area: z.enum(['AI and language', 'Backend and web', 'Android apps']).optional(),
       })
       .optional(),
     source: z.enum(['public', 'private']).default('public'),

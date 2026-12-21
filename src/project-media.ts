@@ -1,5 +1,9 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from './i18n';
+import analyzer from './assets/projects/music-analyzer.png';
+import bass from './assets/projects/bass-foundry.png';
+import airwave from './assets/projects/airwave-revival.png';
+import margin from './assets/projects/margin.png';
 import board from './assets/projects/project-board.webp';
 import scan from './assets/projects/seliascan.png';
 import tuner from './assets/projects/intoniva.png';
@@ -17,6 +21,38 @@ export const projectMedia: Record<
     }
   | undefined
 > = {
+  'Music Analyzer': {
+    image: analyzer,
+    alt: {
+      en: 'Bass waveform above six bars of tablature, with Drop F tuning selected.',
+      cs: 'Průběh basové stopy nad šesti takty tabulatury pro ladění Drop F.',
+    },
+    source: 'https://github.com/Majkey25/music-analyzer/blob/HEAD/docs/screenshots/tablature.png',
+  },
+  'Bass Foundry': {
+    image: bass,
+    alt: {
+      en: 'Clean channel with two illuminated VU meters, drive controls and an equaliser.',
+      cs: 'Kanál Clean se dvěma podsvícenými měřáky, ovládáním zkreslení a ekvalizérem.',
+    },
+    source: 'https://github.com/Majkey25/Bass-Foundry/blob/HEAD/docs/clean.png',
+  },
+  'Airwave Revival': {
+    image: airwave,
+    alt: {
+      en: 'Goggles display with a compass pointing northwest and a speedometer waiting for GPS.',
+      cs: 'Displej brýlí s kompasem mířícím na severozápad a rychloměrem čekajícím na signál GPS.',
+    },
+    source: 'https://github.com/Majkey25/airwave-revival/blob/HEAD/docs/speed.png',
+  },
+  Margin: {
+    image: margin,
+    alt: {
+      en: 'Markdown source on the left and a live preview of the same headings and lists on the right.',
+      cs: 'Vlevo zdrojový text v Markdownu, vpravo náhled stejných nadpisů a seznamů.',
+    },
+    source: 'https://github.com/Majkey25/margin-md/blob/HEAD/docs/images/editor.png',
+  },
   'Project board': {
     image: board,
     alt: {
