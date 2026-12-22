@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import portrait from '../../assets/matej-teply.png';
 import Arrow from '../Arrow.astro';
 import GlitchText from '../GlitchText.astro';
+import ProjectName from '../ProjectName.astro';
 import Workbench from '../Workbench.astro';
 import CareerTimeline from '../CareerTimeline.astro';
 import Base from '../../layouts/Base.astro';
@@ -167,7 +168,9 @@ const pages = [
                 style={`--project-ratio:${ratio}`}
               >
                 <a class="work-scene" href={href(`work/${slug(project.name)}/`)}>
-                  <h3 class="work-scene__name">{project.name}</h3>
+                  <h3 class="work-scene__name">
+                    <ProjectName name={project.name} />
+                  </h3>
                   <Image
                     class="work-scene__image"
                     src={media.image}

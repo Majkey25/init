@@ -1,7 +1,9 @@
 import type { ImageMetadata } from 'astro';
+import type { SvgComponent } from 'astro/types';
 import type { Lang } from './i18n';
 import littleAI from './assets/projects/little-ai.png';
 import horizons from './assets/projects/pixel-horizons.png';
+import horizonsLogo from './assets/projects/pixel-horizons-logo.svg';
 import seliaCam from './assets/projects/seliacam.png';
 import analyzer from './assets/projects/music-analyzer.png';
 import bass from './assets/projects/bass-foundry.png';
@@ -21,6 +23,7 @@ export const projectMedia: Record<
   string,
   | {
       image: ImageMetadata;
+      logo?: SvgComponent;
       alt: Record<Lang, string>;
       source: string;
     }
@@ -36,12 +39,12 @@ export const projectMedia: Record<
   },
   'Pixel Horizons': {
     image: horizons,
+    logo: horizonsLogo,
     alt: {
-      en: 'A pixel art whale swims through moonlit clouds towards a lighthouse in the Cloudwake theme.',
-      cs: 'V motivu Cloudwake pluje pixelová velryba mezi mraky osvětlenými měsícem k majáku.',
+      en: 'Pixel Horizons themes for T3 Code. A windmill stands beside a stream in a moonlit meadow.',
+      cs: 'Motivy Pixel Horizons pro T3 Code. Na louce osvětlené měsícem stojí u potoka větrný mlýn.',
     },
-    source:
-      'https://github.com/Majkey25/t3-pixel-themes/blob/HEAD/assets/scenes/pixel-horizons-cloudwake-dark.png',
+    source: 'https://github.com/Majkey25/t3-pixel-themes/blob/HEAD/assets/horizons.gif',
   },
   SeliaCam: {
     image: seliaCam,
