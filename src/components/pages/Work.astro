@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import GlitchText from '../GlitchText.astro';
+import ProjectName from '../ProjectName.astro';
 import Arrow from '../Arrow.astro';
 import Base from '../../layouts/Base.astro';
 import { href as siteHref, slug } from '../../site';
@@ -74,7 +75,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 </span>
                 <span class="row__main">
                   <span class="row__name">
-                    {p.name}
+                    <ProjectName name={p.name} />
                     {p.formerly && (
                       <span class="meta">
                         {' '}

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import GlitchText from '../GlitchText.astro';
+import ProjectName from '../ProjectName.astro';
 import Arrow from '../Arrow.astro';
 import Base from '../../layouts/Base.astro';
 import { href as siteHref, slug } from '../../site';
@@ -42,7 +43,9 @@ const story = [
       <a href={href()}>~</a> / <a href={href('work/')}>{t.work.toLowerCase()}</a> / {pad(i + 1)}
     </p>
     <h1 class="title" data-enter style="--i: 0">
-      <GlitchText text={p.name} scramble />
+      <ProjectName name={p.name}>
+        <GlitchText text={p.name} scramble />
+      </ProjectName>
     </h1>
     <p class="statement" data-enter style="--i: 1">
       {p.kind}
@@ -130,7 +133,9 @@ const story = [
         </span>
         <span class="row__main">
           <span class="meta">{t.next}</span>
-          <span class="row__name">{next.name}</span>
+          <span class="row__name">
+            <ProjectName name={next.name} />
+          </span>
         </span>
         <span class="row__meta">{area(next)}</span>
       </a>

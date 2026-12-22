@@ -1,0 +1,28 @@
+---
+import { projectMedia } from '../project-media';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const Logo = projectMedia[name]?.logo;
+---
+
+{Logo ? (
+  <span class="project-name">
+    <Logo width="1em" height="1em" aria-hidden="true" />
+    <slot>{name}</slot>
+  </span>
+) : (
+  <slot>{name}</slot>
+)}
+
+<style>
+  .project-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    vertical-align: top;
+  }
+</style>
