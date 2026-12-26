@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   chatFollowups,
   chatSources,
+  projectImagePath,
   deleteThread,
   HISTORY_LIMIT,
   HISTORY_TTL_MS,
@@ -581,6 +582,25 @@ test('stored citations cannot activate unsafe URLs and private-file excerpts rem
     ]),
     [{ id: 'S10', title: 'CV document', url: null, excerpt: 'Page 1: professional experience' }],
   );
+});
+
+test('saved citations still match the scanner and weather images after the rename', () => {
+  for (const [former, current] of [
+    ['seliascan', 'scanglint'],
+    ['selia-weather', 'rainreel'],
+  ]) {
+    for (const locale of ['', '/cs']) {
+      const url = 'https://init-chat.majkeylab.workers.dev' + locale + '/work/' + former + '/';
+      const sources = [{ id: 'S1', title: former, url }];
+      const turn = thread('legacy', now, true, [{ role: 'assistant', content: '[S1]', sources }]);
+      const raw = writeThreads([turn], turn.id, true, now);
+      const source = readThreads(null, raw, now).threads[0]!.turns[0]!.sources![0]!;
+      assert.equal(source.url, url);
+      assert.equal(projectImagePath(new URL(source.url!).pathname), '/work/' + current + '/');
+      assert.equal(projectImagePath(locale + '/work/' + current), '/work/' + current + '/');
+    }
+  }
+  assert.equal(projectImagePath('/work/seliascan/other/'), '/work/seliascan/other/');
 });
 
 test('source links survive history while URL excerpts stay transient', () => {

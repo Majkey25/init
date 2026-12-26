@@ -47,6 +47,17 @@ function sourceUrl(value: unknown): string | null {
   }
 }
 
+// Stored answers keep the original URL. Match its image before a browser follows the redirect.
+const oldProjectPaths = new Map([
+  ['/work/seliascan/', '/work/scanglint/'],
+  ['/work/selia-weather/', '/work/rainreel/'],
+]);
+
+export function projectImagePath(path: string): string {
+  const local = path.replace(/^\/cs\//, '/').replace(/\/?$/, '/');
+  return oldProjectPaths.get(local) ?? local;
+}
+
 export function chatSources(value: unknown): ChatSource[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 10).flatMap((source: unknown): ChatSource[] => {

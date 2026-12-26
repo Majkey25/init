@@ -296,6 +296,7 @@ const runtime = cs
   } from '../chat-file';
   import {
     chatSources,
+    projectImagePath,
     chatFollowups,
     HISTORY_LIMIT,
     HISTORY_TTL_MS,
@@ -1102,8 +1103,7 @@ const runtime = cs
       if (url.hostname === 'github.com' || url.hostname === 'raw.githubusercontent.com')
         return path.split('/').slice(0, 3).join('/') === project.repo;
       return (
-        url.origin === location.origin &&
-        path.replace('/cs/', '/') === project.href.replace('/cs/', '/')
+        url.origin === location.origin && projectImagePath(path) === projectImagePath(project.href)
       );
     }
 
