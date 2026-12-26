@@ -1,15 +1,15 @@
 [
   {
-    "id": "seliascan-en",
+    "id": "scanglint-en",
     "lang": "en",
     "smoke": true,
     "steps": [
       {
-        "question": "What is SeliaScan? Include a link to its project page or GitHub repository.",
-        "reference": "SeliaScan, previously ScanIt, is Matěj's Android document scanner, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, on-device OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. Describe this project, not another product; a subset of these facts is enough.",
+        "question": "What is ScanGlint? Include a link to its project page or GitHub repository.",
+        "reference": "ScanGlint, originally ScanIt, is Matěj's Android document scanner, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, on-device OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. Describe this project, not another product; a subset of these facts is enough.",
         "citation": true,
         "sourceUrls": [
-          "https://init-chat.majkeylab.workers.dev/work/seliascan/",
+          "https://init-chat.majkeylab.workers.dev/work/scanglint/",
           "https://github.com/Majkey25/ScanIt",
           "https://raw.githubusercontent.com/Majkey25/ScanIt/main/README.md"
         ]
@@ -34,13 +34,13 @@
     "smoke": false,
     "steps": [
       {
-        "question": "Tell me briefly about SeliaScan.",
-        "reference": "SeliaScan is Matěj's Android document scanner, previously named ScanIt, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, local OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. A brief subset of these facts is enough.",
+        "question": "Tell me briefly about ScanGlint.",
+        "reference": "ScanGlint is Matěj's Android document scanner, originally named ScanIt, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, local OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. A brief subset of these facts is enough.",
         "citation": true
       },
       {
-        "question": "What was it called before?",
-        "reference": "The pronoun refers to SeliaScan from the previous exchange. Its earlier name was ScanIt. Do not switch to a weather or music project.",
+        "question": "What was it originally called?",
+        "reference": "The pronoun refers to ScanGlint from the previous exchange. Its original name was ScanIt. Do not switch to a weather or music project.",
         "citation": true
       }
     ]
@@ -51,13 +51,13 @@
     "smoke": false,
     "steps": [
       {
-        "question": "What is SeliaScan?",
-        "reference": "SeliaScan is Matěj's Android document scanner, previously named ScanIt, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, local OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. A brief subset of these facts is enough.",
+        "question": "What is ScanGlint?",
+        "reference": "ScanGlint is Matěj's Android document scanner, originally named ScanIt, built with Kotlin, Jetpack Compose and Google ML Kit. It supports scanning, saving and sharing documents, local OCR, PDF/image workflows and document editing, including redaction, signatures, stamps and annotations. Its code is public on GitHub. A brief subset of these facts is enough.",
         "citation": true
       },
       {
         "question": "Switch topics: what is ByteNoise, and is it encryption?",
-        "reference": "ByteNoise is a reversible text obfuscation project. It is not encryption and must not be presented as cryptographic protection. Answer this explicit new topic instead of continuing about SeliaScan.",
+        "reference": "ByteNoise is a reversible text obfuscation project. It is not encryption and must not be presented as cryptographic protection. Answer this explicit new topic instead of continuing about ScanGlint.",
         "citation": true
       }
     ]

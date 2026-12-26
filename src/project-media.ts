@@ -12,9 +12,9 @@ import factory from './assets/projects/little-clip-factory.png';
 import margin from './assets/projects/margin.png';
 import cameras from './assets/projects/local-camera-wall.jpg';
 import board from './assets/projects/project-board.webp';
-import scan from './assets/projects/seliascan.png';
+import scan from './assets/projects/scanglint.png';
 import tuner from './assets/projects/intoniva.png';
-import weather from './assets/projects/selia-weather.png';
+import weather from './assets/projects/rainreel.png';
 import band from './assets/projects/wethegods.jpg';
 import glass from './assets/projects/skloservis-brod.jpg';
 
@@ -111,11 +111,11 @@ export const projectMedia: Record<
     source:
       'https://github.com/Majkey25/project-board-showcase/blob/HEAD/assets/shot-board-dark.webp',
   },
-  SeliaScan: {
+  ScanGlint: {
     image: scan,
     alt: {
-      en: 'Earlier ScanIt result screen with a scanned document and PDF sharing controls. The app is now called SeliaScan.',
-      cs: 'Starší obrazovka výsledku ScanIt s dokumentem a sdílením PDF. Aplikace se nyní jmenuje SeliaScan.',
+      en: 'Earlier ScanIt result screen with a scanned document and PDF sharing controls. The app is now called ScanGlint.',
+      cs: 'Starší obrazovka výsledku ScanIt s dokumentem a sdílením PDF. Aplikace se nyní jmenuje ScanGlint.',
     },
     source: 'https://github.com/Majkey25/ScanIt/blob/HEAD/docs/images/screenshots/result.png',
   },
@@ -128,11 +128,11 @@ export const projectMedia: Record<
     source:
       'https://github.com/Majkey25/Intoniva/blob/HEAD/docs/store/source-captures/2026-10-03/en-US/1_tuner.png',
   },
-  'Selia Weather': {
+  RainReel: {
     image: weather,
     alt: {
-      en: 'Selia Weather app showing current conditions in Prague and an hourly forecast.',
-      cs: 'Aplikace Selia Weather s aktuálním počasím v Praze a hodinovou předpovědí.',
+      en: 'RainReel app showing current conditions in Prague and an hourly forecast.',
+      cs: 'Aplikace RainReel s aktuálním počasím v Praze a hodinovou předpovědí.',
     },
     source:
       'https://github.com/Majkey25/Selia-Weather/blob/HEAD/docs/store/captures/2026-10-11/en-US/01-weather.png',
