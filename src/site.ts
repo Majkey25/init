@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const href = (path = '', lang: 'en' | 'cs' = 'en') =>
   `${base}${lang === 'cs' ? 'cs/' : ''}${path}`;
 
-/** URL part of a project page: "Selia Weather" -> "selia-weather". */
+/** URL part of a project page: "RainReel" -> "rainreel". */
 export const slug = (name: string) =>
   name
     .normalize('NFD')

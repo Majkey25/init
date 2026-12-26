@@ -343,7 +343,7 @@ test('source links are derived once from indexed text for both model and browser
                 key: 'scanner.md',
                 metadata: {
                   title: 'Scanner',
-                  url: 'https://init-chat.majkeylab.workers.dev/work/seliascan/',
+                  url: 'https://init-chat.majkeylab.workers.dev/work/scanglint/',
                 },
               },
             },
@@ -371,11 +371,11 @@ test('retrieval isolates the latest question while retaining bounded follow-up c
   );
   const { token } = await issueSession(SECRET);
   const previous = [
-    { role: 'user', content: 'Tell me about SeliaScan.' },
+    { role: 'user', content: 'Tell me about ScanGlint.' },
     { role: 'assistant', content: 'It scans documents.' },
   ];
   for (const messages of [
-    [{ role: 'user', content: 'Tell me briefly about SeliaScan and show its project screenshot.' }],
+    [{ role: 'user', content: 'Tell me briefly about ScanGlint and show its project screenshot.' }],
     [...previous, { role: 'user', content: 'What was it called before?' }],
     [
       ...previous,
@@ -1278,7 +1278,7 @@ test('three maximum-size documents fit the body cap and all reach generation', a
 
 test('one web search runs on request, and only owner-page facts reach the answer', async (t) => {
   const logs = t.mock.method(console, 'log', () => {});
-  const fact = 'Selia Weather compares three forecast models.';
+  const fact = 'RainReel compares three forecast models.';
   const text = `${fact} ([github.com](https://github.com/Majkey25/Selia-Weather))\nSomeone else won an award. ([github.com](https://github.com/other/x))`;
   const at = (needle: string) => text.indexOf(needle);
   const calls = stubFetch(t, (_url, init) => {
@@ -1300,7 +1300,7 @@ test('one web search runs on request, and only owner-page facts reach the answer
                     start_index: at('[github.com](https://github.com/Majkey25'),
                     end_index: at(')\n'),
                     url: 'https://github.com/Majkey25/Selia-Weather?utm_source=openai',
-                    title: 'Selia-Weather',
+                    title: 'RainReel',
                   },
                   {
                     type: 'url_citation',
@@ -1322,7 +1322,7 @@ test('one web search runs on request, and only owner-page facts reach the answer
           item: {
             type: 'function_call',
             name: 'search_web',
-            arguments: '{"query":"Selia Weather models"}',
+            arguments: '{"query":"RainReel models"}',
           },
         },
         { type: 'response.completed', response: {} },
@@ -1341,7 +1341,7 @@ test('one web search runs on request, and only owner-page facts reach the answer
       '/api/chat',
       {
         lang: 'en',
-        messages: [{ role: 'user', content: 'How does Selia Weather forecast?', images: [png()] }],
+        messages: [{ role: 'user', content: 'How does RainReel forecast?', images: [png()] }],
       },
       { authorization: `Bearer ${token}` },
     ),
@@ -1360,7 +1360,7 @@ test('one web search runs on request, and only owner-page facts reach the answer
       url: 'https://github.com/Majkey25/CzechCore',
       excerpt: indexedText,
     },
-    { id: 'S2', title: 'Selia-Weather', url: 'https://github.com/Majkey25/Selia-Weather' },
+    { id: 'S2', title: 'RainReel', url: 'https://github.com/Majkey25/Selia-Weather' },
   ]);
   assert.equal(calls.length, 3);
   const searchLog = logs.mock.calls
@@ -1379,7 +1379,7 @@ test('one web search runs on request, and only owner-page facts reach the answer
   assert.equal((first?.tools as { name: string }[])[0]?.name, 'search_web');
   assert.equal(first?.parallel_tool_calls, false);
   // The search sees the query only: no conversation, no image.
-  assert.equal(search?.input, 'Selia Weather models');
+  assert.equal(search?.input, 'RainReel models');
   assert.equal(search?.store, false);
   const tool = (search?.tools as { type: string; filters: { allowed_domains: string[] } }[])[0];
   assert.equal(tool?.type, 'web_search');

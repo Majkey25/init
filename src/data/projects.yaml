@@ -477,7 +477,7 @@
     - { label: Download, href: 'https://github.com/Majkey25/airwave-revival/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/airwave-revival' }
 
-- name: Selia Speak
+- name: DictaTap
   cs:
     kind: Offline diktování a předčítání na Androidu
     problem: Při psaní zprávy chci nadiktovat odpověď a poslechnout si ji ještě před odesláním. Přepínání mezi klávesnicí, diktafonem a čtečkou mě zdržuje.
@@ -513,7 +513,7 @@
     - { label: Website, href: 'https://majkey25.github.io/selia-wake/' }
     - { label: Repository, href: 'https://github.com/Majkey25/selia-wake' }
 
-- name: SeliaScan
+- name: ScanGlint
   cs:
     kind: Skener dokumentů s OCR pro Android
     problem: Skenování dokumentů na Androidu by nemělo vyžadovat účet ani správce souborů.
@@ -533,7 +533,7 @@
     - { label: Project page, href: 'https://majkey25.github.io/ScanIt/' }
     - { label: Repository, href: 'https://github.com/Majkey25/ScanIt' }
 
-- name: Selia Weather
+- name: RainReel
   cs:
     kind: Předpověď, která uvádí své zdroje
     problem: Modely počasí se rozcházejí a jediná předpověď to skrývá. Čeští uživatelé navíc očekávají data ČHMÚ.
@@ -578,7 +578,7 @@
       }
     - { label: Repository, href: 'https://github.com/Majkey25/Intoniva' }
 
-- name: SeliaSheets
+- name: PenJot
   cs:
     kind: Offline sešity pro telefon a tablet
     problem: Studenti chtějí mít ručně psané poznámky, psaný text a importovaná PDF v jednom soukromém sešitu, který funguje offline na telefonu i tabletu.
@@ -596,7 +596,7 @@
     - { label: Project page, href: 'https://majkey25.github.io/SeliaSheets/' }
     - { label: Repository, href: 'https://github.com/Majkey25/SeliaSheets' }
 
-- name: Selia Cycles
+- name: TideDiary
   cs:
     kind: Soukromý offline menstruační kalendář
     problem: Menstruační kalendář uchovává citlivé zdravotní údaje, a proto by měl fungovat bez účtu, reklam a připojení k síti.
@@ -614,12 +614,12 @@
     - { label: Project page, href: 'https://majkey25.github.io/SeliaCycles/' }
     - { label: Repository, href: 'https://github.com/Majkey25/SeliaCycles' }
 
-- name: SeliaLists
+- name: CodaCue
   cs:
     kind: Offline správce PDF a čtečka setlistů pro hudebníky
     problem: Hudebníci, kteří čtou noty z telefonu nebo tabletu, potřebují setlisty, poznámky a otáčení stránek, které fungují offline.
     approach: Importovaná PDF se ověří, uloží do soukromého úložiště a řadí do neomezeného počtu setlistů, které se čtou plynule přes hranice skladeb. K dispozici je zobrazení jedné stránky, poloviny stránky a na tabletu dvou stránek a stránky lze otáčet pedálem přes Bluetooth nebo klávesnicí. Poznámky jsou v samostatné vrstvě a obrazovka i export PDF používají stejný vykreslovač, takže exportovaná kopie odpovídá obrazovce a originál zůstane beze změny.
-    result: Android 10 a novější, licence MIT, bez účtu, reklam, analytiky, cloudové služby a oprávnění k internetu. Zálohy se před atomickým obnovením s možností návratu ověřují v dočasném umístění. Skenování přenechává aplikaci SeliaScan a naskenovaná PDF nemají OCR.
+    result: Android 10 a novější, licence MIT, bez účtu, reklam, analytiky, cloudové služby a oprávnění k internetu. Zálohy se před atomickým obnovením s možností návratu ověřují v dočasném umístění. Skenování přenechává aplikaci ScanGlint a naskenovaná PDF nemají OCR.
     as_of: listopad 2026
   formerly: SheetSet
   group: android
@@ -627,7 +627,7 @@
   stack: [Kotlin, Jetpack Compose]
   problem: Musicians reading scores from a phone or tablet need setlists, annotations and page turns that work offline.
   approach: Imported PDFs are validated into private storage and arranged into unlimited setlists that read continuously across scores, with Single, Half and tablet Two-page layouts and Bluetooth pedal or keyboard page turns. Annotations live on a separate layer, and the screen and the PDF export share one renderer, so the exported copy matches the screen while the original stays untouched.
-  result: Android 10 and newer, MIT licensed, with no account, ads, analytics, cloud service or Internet permission. Backups are validated in staging before an atomic restore with rollback. Scanning is left to SeliaScan, and scanned PDFs have no OCR.
+  result: Android 10 and newer, MIT licensed, with no account, ads, analytics, cloud service or Internet permission. Backups are validated in staging before an atomic restore with rollback. Scanning is left to ScanGlint, and scanned PDFs have no OCR.
   as_of: Nov 2026
   links:
     - { label: Project page, href: 'https://majkey25.github.io/selia-lists/' }

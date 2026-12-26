@@ -106,12 +106,12 @@ test('exact localized links cannot be replaced by a homepage or an unused source
 });
 
 test('answer links cannot copy destinations from a source body that the renderer will suppress', () => {
-  const step = { question: 'SeliaScan?', reference: 'Android document scanner.' };
+  const step = { question: 'ScanGlint?', reference: 'Android document scanner.' };
   const sources = [
     {
       id: 'S1',
-      title: 'SeliaScan',
-      url: 'https://init-chat.majkeylab.workers.dev/work/seliascan/',
+      title: 'ScanGlint',
+      url: 'https://init-chat.majkeylab.workers.dev/work/scanglint/',
     },
   ];
   assert.equal(
@@ -138,7 +138,7 @@ test('answer links cannot copy destinations from a source body that the renderer
     false,
   );
   for (const answer of [
-    '[SeliaScan](https://init-chat.majkeylab.workers.dev/work/seliascan/)',
+    '[ScanGlint](https://init-chat.majkeylab.workers.dev/work/scanglint/)',
     'Read the project page [S1].',
     '[Contact](/contact/)',
     '[Kontakt](/cs/contact/)',
@@ -228,7 +228,7 @@ test('SSE preserves UTF-8 across byte boundaries and requires a complete success
         {
           id: 'S1',
           title: 'Scanner',
-          url: 'https://init-chat.majkeylab.workers.dev/work/seliascan/',
+          url: 'https://init-chat.majkeylab.workers.dev/work/scanglint/',
           excerpt: 'x'.repeat(MAX_SOURCE_CHARS + 1),
           links: ['https://github.com/Majkey25/ScanIt'],
         },

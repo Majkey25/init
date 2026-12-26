@@ -589,7 +589,7 @@ test('source links survive history while URL excerpts stay transient', () => {
     {
       id: 'S1',
       title: 'Scanner',
-      url: 'https://init-chat.majkeylab.workers.dev/work/seliascan/',
+      url: 'https://init-chat.majkeylab.workers.dev/work/scanglint/',
       links,
       excerpt: 'Transient web evidence',
     },
