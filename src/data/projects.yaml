@@ -439,20 +439,20 @@
     - { label: Open, href: 'https://majkey25.github.io/petrteply/' }
     - { label: Repository, href: 'https://github.com/Majkey25/petrteply' }
 
-- name: SeliaCam
+- name: Lensvia
   cs:
     kind: Telefon s Androidem jako webkamera
     problem: Když při videohovoru sklopím displej notebooku, abych ukázal něco na stole, skoro nevidím, s kým mluvím.
-    approach: SeliaCam přenáší obraz z telefonu do počítače přes USB nebo místní Wi-Fi. Na telefonu můžu přepínat mezi přední a zadní kamerou, obraz otočit nebo přiblížit.
-    result: Telefon můžu namířit na stůl a dál sledovat hovor na monitoru. Ve Windows se SeliaCam zobrazí jako kamera v kompatibilních 64bitových aplikacích s podporou DirectShow. V Linuxu využívá v4l2loopback a na macOS virtuální kameru OBS.
+    approach: Lensvia přenáší obraz z telefonu do počítače přes USB nebo místní Wi-Fi. Na telefonu můžu přepínat mezi přední a zadní kamerou, obraz otočit nebo přiblížit.
+    result: Telefon můžu namířit na stůl a dál sledovat hovor na monitoru. Ve Windows se Lensvia zobrazí jako kamera v kompatibilních 64bitových aplikacích s podporou DirectShow. V Linuxu využívá v4l2loopback a na macOS virtuální kameru OBS.
     as_of: prosinec 2026
   group: android
   kind: An Android phone as a webcam
   stack: [Camera2, MediaCodec, H.264, DirectShow]
   featured: { order: 3, area: Android apps }
   problem: To show something on my desk during a video call, I have to tilt the laptop screen until I can barely see the other person.
-  approach: SeliaCam streams video from the phone to the computer over USB or local Wi-Fi. On the phone I can switch between the front and rear cameras, rotate the picture or zoom in.
-  result: I can point the phone at my desk and keep the call in view. On Windows, SeliaCam appears as a camera in compatible 64-bit DirectShow apps. It uses v4l2loopback on Linux and OBS Virtual Camera on macOS.
+  approach: Lensvia streams video from the phone to the computer over USB or local Wi-Fi. On the phone I can switch between the front and rear cameras, rotate the picture or zoom in.
+  result: I can point the phone at my desk and keep the call in view. On Windows, Lensvia appears as a camera in compatible 64-bit DirectShow apps. It uses v4l2loopback on Linux and OBS Virtual Camera on macOS.
   as_of: Dec 2026
   links:
     - { label: Download, href: 'https://github.com/Majkey25/SeliaCam/releases/latest' }
@@ -495,7 +495,7 @@
     - { label: Download, href: 'https://github.com/Majkey25/selia-speak/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/selia-speak' }
 
-- name: Selia Wake
+- name: BootBell
   cs:
     kind: Vzdálené probouzení počítače přes Tailscale
     problem: Když jsem mimo domov, spící počítač se přes Tailscale neozve. Povel k probuzení musí přijít z jeho místní sítě.
