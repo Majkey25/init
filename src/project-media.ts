@@ -4,7 +4,7 @@ import type { Lang } from './i18n';
 import littleAI from './assets/projects/little-ai.png';
 import horizons from './assets/projects/pixel-horizons.png';
 import horizonsLogo from './assets/projects/pixel-horizons-logo.svg';
-import seliaCam from './assets/projects/seliacam.png';
+import lensvia from './assets/projects/lensvia.png';
 import analyzer from './assets/projects/music-analyzer.png';
 import bass from './assets/projects/bass-foundry.png';
 import airwave from './assets/projects/airwave-revival.png';
@@ -46,11 +46,11 @@ export const projectMedia: Record<
     },
     source: 'https://github.com/Majkey25/t3-pixel-themes/blob/HEAD/assets/horizons.gif',
   },
-  SeliaCam: {
-    image: seliaCam,
+  Lensvia: {
+    image: lensvia,
     alt: {
-      en: 'SeliaCam illustration showing the same lighthouse and sailboat on a phone and a computer monitor.',
-      cs: 'Ilustrace SeliaCam se stejným záběrem majáku a plachetnice na telefonu a monitoru počítače.',
+      en: 'Lensvia illustration showing the same lighthouse and sailboat on a phone and a computer monitor.',
+      cs: 'Ilustrace Lensvia se stejným záběrem majáku a plachetnice na telefonu a monitoru počítače.',
     },
     source: 'https://github.com/Majkey25/SeliaCam/blob/HEAD/docs/media/preview.png',
   },
