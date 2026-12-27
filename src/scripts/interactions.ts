@@ -76,6 +76,11 @@ onPage((signal) => {
   const enter = () => {
     if (motion.matches) return;
     document.querySelectorAll<HTMLElement>('h1 [data-scramble]').forEach((label) => {
+      if (
+        label.closest('.hero__identity') &&
+        document.documentElement.dataset.concept !== 'original'
+      )
+        return;
       headings.get(label)?.();
       headings.set(
         label,
@@ -101,7 +106,8 @@ onPage((signal) => {
   let stopMatrix = () => {};
   const start = () => {
     enter();
-    if (matrix) stopMatrix = startMatrix(matrix);
+    if (matrix && document.documentElement.dataset.concept === 'original')
+      stopMatrix = startMatrix(matrix);
   };
   if (document.documentElement.classList.contains('intro-active'))
     document.addEventListener('init:intro-finished', start, { once: true, signal });

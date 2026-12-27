@@ -56,9 +56,9 @@ const pages = [
         class="hero__portrait"
         src={portrait}
         alt={cs ? 'Portrét Matěje Teplého' : 'Portrait of Matěj Teplý'}
-        width={128}
-        widths={[64, 128, 256]}
-        sizes="clamp(4rem, 15vw, 8rem)"
+        width={448}
+        widths={[128, 256, 448]}
+        sizes="(max-width: 40rem) 60vw, 448px"
         format="png"
         quality="max"
         priority
@@ -119,6 +119,7 @@ const pages = [
         </button>
       </form>
     )}
+    <div class="concept-art"></div>
   </section>
 
   <CareerTimeline lang={lang} />
