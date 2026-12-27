@@ -258,15 +258,16 @@ const pages = [
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           for (const panel of [entry.target, entry.target.nextElementSibling]) {
-            const image = panel?.querySelector('img');
-            if (image) image.loading = 'eager';
+            panel?.querySelectorAll('img').forEach((image) => {
+              image.loading = 'eager';
+            });
           }
           observer.unobserve(entry.target);
         }
       },
       { rootMargin: '200px 0px' },
     );
-    reel?.querySelectorAll('li').forEach((panel) => panels.observe(panel));
+    reel.querySelectorAll(':scope > li').forEach((panel) => panels.observe(panel));
     const showcase = document.querySelector<HTMLElement>('.work-showcase');
     const stage = document.querySelector<HTMLElement>('.work-stage');
     const viewport = document.querySelector<HTMLElement>('.work-viewport');
