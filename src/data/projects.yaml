@@ -6,12 +6,14 @@
 - name: Little AI
   cs:
     kind: Interaktivní průvodce umělou inteligencí
+    summary: Zadejte větu a porovnejte, jak ji dva slovníky rozdělí na tokeny. Výpočet běží v prohlížeči. Lekce jsou česky i anglicky.
     problem: Kolik tokenů zabere slovo „čaj“? Počet písmen nestačí a různé modely můžou stejné slovo rozdělit jinak.
     approach: V jedné z lekcí si můžete napsat vlastní větu, přepnout mezi dvěma slovníky a prohlédnout si bajty a číslo každého tokenu. Výpočet běží přímo v prohlížeči.
     result: Průvodce je celý v češtině i angličtině. V dalších lekcích si můžete třeba změnit váhu vstupu do neuronu a sledovat, jak se změní jeho výstup.
     as_of: prosinec 2026
   group: ai
   kind: An interactive guide to how AI works
+  summary: Type a sentence and compare how two vocabularies split it into tokens. Try the interactive lessons in Czech or English in your browser.
   stack: [TypeScript, React, js-tiktoken]
   featured: { order: 1 }
   problem: How many tokens does the Czech word “čaj” take up? Counting letters won’t tell you, and different models can split the same word in different places.
@@ -25,12 +27,14 @@
 - name: CzechCore
   cs:
     kind: Offline oprava české gramatiky
+    summary: Výzkumná verze opravuje češtinu offline a označí přesné místo změny. Ukázka a výsledky testů vysvětlují, proč je potřeba opravy kontrolovat.
     problem: Opravovat českou gramatiku přímo v zařízení a vracet přesné rozsahy úprav, které může editor podtrhnout, bez odesílání textu jinam.
     approach: Český korekční model s 60,8 milionu parametrů od ÚFAL čte celou větu. UDPipe určuje přesné rozsahy tokenů a deterministické kontroly chrání URL, e-maily, data, čísla verzí, telefonní čísla a části připomínající kód. Samostatný režim přepisování lokálním LLM vždy vyžaduje kontrolu člověkem. Zdrojové kódy zahrnují klávesnici pro Android a adaptér Windows TSF.
     result: F0,5 dosahuje 0,634 (precision 0,788, recall 0,355) na vývojové sadě GECCC s 8 478 větami, přibližně 229 ms na větu na CPU. Vydáno jako výzkumná alfa, protože stále mění 558 z 3 288 správných vět, což je pro automatické opravy bez potvrzení příliš mnoho.
     as_of: září 2026
   group: ai
   kind: Offline Czech grammar correction
+  summary: This research prototype flags Czech grammar errors offline. See a sample correction and why the test results still call for human review.
   stack: [Python, PyTorch, CTranslate2, UDPipe]
   problem: Correct Czech grammar on the device, with exact edit ranges an editor can underline, without sending text anywhere.
   approach: A 60.8M-parameter Czech correction model from ÚFAL reads the whole sentence, UDPipe provides exact token ranges, and deterministic guards protect URLs, e-mail addresses, dates, version and phone numbers, and code-like tokens. A separate local-LLM rewrite mode always asks for human review. The source includes an Android keyboard and a Windows TSF adapter.
@@ -43,12 +47,14 @@
 - name: Transcriber
   cs:
     kind: Přepis M4A na Androidu pomocí lokálních i cloudových modelů
+    summary: Aplikace pro Android přepisuje nové nahrávky M4A z vybrané složky. Po stažení modelů můžete přepisovat offline nebo zvolit cloud.
     problem: Diktafon Samsung Voice Recorder ukládá soubory M4A, ne text, a některé nahrávky by telefon neměly opustit.
     approach: Aplikace sleduje jednu zvolenou složku s nahrávkami a nové soubory přepisuje postupně přes WorkManager. Výchozí režim Local Smart směruje češtinu a francouzštinu na Omnilingual 300M a ostatní jazyky na Whisper Small. Modely Groq, Google, OpenAI a xAI jsou volitelné s vlastním API klíčem, který šifruje Android Keystore.
     result: Po jednorázovém stažení zhruba 741 MB ověřených souborů modelu funguje lokální přepis offline a bez API klíče. Verze 0.3.1 vyžaduje výslovný souhlas před automatickým nahráváním do cloudu a aplikace nemá účet, analytiku, reklamy ani vlastní backend.
     as_of: listopad 2026
   group: ai
   kind: Android M4A transcription with local and cloud models
+  summary: Transcribe new M4A recordings from a folder on Android. Choose a cloud model or download the local models once to work offline.
   stack: [Kotlin, sherpa-onnx, Whisper]
   problem: Samsung Voice Recorder saves M4A files, not text, and some recordings should never leave the phone.
   approach: The app watches one chosen recordings folder and transcribes new files one at a time through WorkManager. The default Local Smart mode routes Czech and French to Omnilingual 300M and other languages to Whisper Small; Groq, Google, OpenAI and xAI models are optional with the user's own API key, encrypted with Android Keystore.
@@ -60,12 +66,14 @@
 - name: Local Voice
   cs:
     kind: Offline diktování pro Android s plovoucím mikrofonem
+    summary: Pohyblivé tlačítko mikrofonu umožňuje diktovat do polí v Androidu. Poslední vložení můžete do osmi sekund vrátit.
     problem: Diktovat do libovolné aplikace na Androidu bez výměny používané klávesnice a s rozpoznáváním řeči přímo v telefonu.
     approach: Překryv přes AccessibilityService přidá přesouvatelné tlačítko mikrofonu pro diktování klepnutím nebo podržením a poslední vložení lze do osmi sekund vrátit. Offline balíček o velikosti 601 MB pokrývá angličtinu, češtinu, němčinu, francouzštinu a španělštinu. Text upravuje slovník pro každý jazyk, zkratky spouštěné přesnou frází a čištění v režimech Raw, Light nebo Polished.
     result: Verze 0.4.2 omezuje stahování modelů a před zkopírováním výsledku do schránky se ptá. Dvouminutová kalibrace hlasu porovná výstup lokálního Whisperu se zobrazeným textem a navrhne opravy do slovníku, model ale nepřetrénovává.
     as_of: listopad 2026
   group: ai
   kind: Offline Android dictation with a floating microphone
+  summary: Dictate offline into Android text fields with a floating microphone. Undo the last insertion within eight seconds.
   stack: [Kotlin, Whisper]
   problem: Dictate into any Android app without giving up the keyboard already in use, with speech recognised on the phone.
   approach: An AccessibilityService overlay adds a movable microphone button for toggle or push-to-talk dictation, and the last insertion can be undone within eight seconds. A 601 MB offline pack covers English, Czech, German, French and Spanish, while a per-language dictionary, exact-trigger snippets and Raw, Light or Polished cleanup shape the text.
@@ -77,12 +85,14 @@
 - name: Prompt engineering skill
   cs:
     kind: Zadání a testy pro AI agenty
+    summary: Z původního zadání vytvoří pokyny pro AI agenta a podklady pro testy. Funguje v ChatGPT, Codexu i Claude Code.
     problem: Většina sbírek promptů shromažďuje chytré formulace. Prompt, na který se tým spoléhá, potřebuje jasné zadání a způsob, jak ověřit odpověď.
     approach: Skill převádí hrubý požadavek na smluvené zadání promptu (cíl, kontext, úkol, omezení, formát výstupu, ověření a řešení chyb) podle aktuálních doporučení OpenAI, Anthropic a Googlu. U programovacích promptů se řídí dostupnými podklady z repozitáře a nevymýšlí si chybějící detaily.
     result: Instaluje se jako skill v ChatGPT, Codexu a Claude Code. Obsahuje heuristický linter promptů a generátor výchozích manifestů pro vyhodnocení. U důležitých promptů vede k testovacím případům a iteracím místo odhadování.
     as_of: září 2026
   group: ai
   kind: Prompts and tests for AI agents
+  summary: Turn a rough request into instructions for an AI agent and a set of starter tests. Use the skill in ChatGPT, Codex or Claude Code.
   stack: [Python, Markdown]
   featured: { order: 16, area: AI and language }
   problem: Most prompt collections gather clever phrases. A prompt a team relies on needs a clear contract and a way to check what comes back.
@@ -95,12 +105,14 @@
 - name: Music Analyzer
   cs:
     kind: Přepis nahrávek do not a tabulatur
+    summary: Z nahrávky oddělíte nástroj, převedete jeho part do not a tabulatury a opravíte jednotlivé tóny. Přesnost závisí na mixu.
     problem: V hotové nahrávce se basová linka snadno ztratí mezi kytarami a bicími. I když jsou tóny slyšet, při jiném ladění se hrají na jiných pražcích.
     approach: Music Analyzer začal jako můj závěrečný projekt v programu STC. Dnes umí na počítači oddělit nástroje, přepsat vybranou stopu do not a rozložit tóny na hmatník podle ladění a počtu pražců.
     result: Přesnost přepisu závisí na mixu. Můžu opravit jednotlivé tóny, ztlumit původní basu a zahrát si se zbytkem kapely. Upravený part lze uložit jako MIDI, MusicXML nebo textovou tabulaturu.
     as_of: prosinec 2026
   group: audio
   kind: Sheet music and tabs from a recording
+  summary: Isolate an instrument in a recording, turn its part into notation and tabs, then correct individual notes. Accuracy depends on the mix.
   stack: [Python, FFmpeg, Verovio]
   featured: { order: 4 }
   problem: Guitars and drums can bury a bass line in a finished mix. Even when the notes are clear, changing the tuning changes where to play them on the fretboard.
@@ -114,12 +126,14 @@
 - name: Bass Foundry
   cs:
     kind: Dvoukanálový VST3 efekt pro baskytaru
+    summary: V efektu VST3 pro Windows si nastavíte čistý a zkreslený zvuk baskytary zvlášť. Přepnutí mezi nimi můžete v nahrávce automatizovat.
     problem: Do sloky se může hodit kulatý zvuk basy hrané prsty a do refrénu zkreslení. Při přepnutí je potřeba zachovat nastavení obou zvuků.
     approach: V pluginu Bass Foundry má každý kanál vlastní nastavení. Na kanálu Clean si připravím čistý zvuk, na Dirty nastavím zkreslení a přepnutí můžu načasovat přímo v nahrávacím programu.
     result: Mezi zvuky můžu přepnout jediným tlačítkem. Ve verzi pro Windows si můžu zobrazit ručičkové měřáky, křivku ekvalizéru nebo šest základních tahových ovladačů.
     as_of: prosinec 2026
   group: audio
   kind: A two-channel VST3 effect for bass guitar
+  summary: Set up clean and distorted bass tones on separate channels in this Windows VST3 plug-in, then automate the switch in your recording software.
   stack: [C++20, JUCE, VST3]
   featured: { order: 5 }
   problem: A verse might need a round fingerstyle tone and the chorus a distorted bass. I want to switch between them without losing either sound.
@@ -133,12 +147,14 @@
 - name: File Lock
   cs:
     kind: Šifrování jednotlivých souborů v terminálu
+    summary: Nástroj v terminálu zašifruje soubor a před odstraněním originálu ověří výsledek. K otevření potřebujete původní heslo.
     problem: Když chci uložit jeden soukromý dokument na sdílený disk, chci ho zašifrovat přímo na počítači a otevřít ho i na jiném systému.
     approach: V terminálu vyberu soubor a zadám heslo. File Lock vytvoří soubor ve formátu age a před odstraněním původního souboru výsledek ověří.
     result: Soubor můžu přenést mezi Windows, Linuxem a macOS. K otevření potřebuji původní heslo. Aplikace ho neumí obnovit.
     as_of: prosinec 2026
   group: tools
   kind: File encryption from the terminal
+  summary: Encrypt a file in the terminal and open it on Windows, Linux or macOS with the same passphrase. The tool verifies the output before removing the original.
   stack: [Go, age]
   problem: I want to put a private document on a shared drive and open it later on a different operating system.
   approach: I select the file in a terminal menu and enter a passphrase. File Lock writes an age file and verifies the output before removing the original.
@@ -151,12 +167,14 @@
 - name: Project-Guard
   cs:
     kind: Audit projektů na GitHubu
+    summary: Zkontrolujte úkoly, pull requesty a větve na GitHubu podle vlastních pravidel. Nálezy můžete číst i přes místní API.
     problem: „Kterým položkám chybí pole nebo odkazy, které náš tým vyžaduje?“ napříč issues, pull requesty a nástěnkami GitHub Projects V2.
     approach: Lokální aplikace ve Streamlitu kontroluje issues, pull requesty a větve podle nastavených pravidel. Lokální HTTP API poskytuje nálezy pro issues a pull requesty. Volitelný LLM asistent s voláním nástrojů vysvětluje nedostatky a připravuje hodnoty polí, které uživatel před použitím zkontroluje.
     result: Běží na vašem počítači. Projektová data posílá pouze GitHub API a zvolenému LLM endpointu, kterým může být lokální Ollama. Exportuje samostatnou offline HTML zprávu. CI vynucuje Pyright strict, Ruff a pytest. Project board nyní tyto kontroly implementuje znovu v TypeScriptu.
     as_of: červenec 2026
   group: tools
   kind: GitHub project audit
+  summary: Check GitHub issues, pull requests and branches against your own rules. A local API also exposes issue and pull request findings.
   stack: [Python, Streamlit, LLM tool calling]
   problem: '"Which items are missing the fields or links my team expects?" asked across issues, pull requests and Project V2 boards.'
   approach: A local Streamlit app checks issues, pull requests and branches against rules you configure, and a local HTTP API serves the issue and pull request findings. An optional LLM assistant with tool calling explains the gaps and prepares field values you review before they apply.
@@ -168,12 +186,14 @@
 - name: GitHub issues and PR export
   cs:
     kind: Archiv komentářů a obrázků v Markdownu
+    summary: Skripty přes GitHub CLI uloží diskuse a komentáře k revizím do Markdownu. Z uložených dat JSON můžete archiv znovu vytvořit offline.
     problem: Mít čitelnou offline kopii issues a pull requestů, včetně soukromých repozitářů, se všemi komentáři a vloženými obrázky.
     approach: Exportní skripty načítají issues, pull requesty, komentáře i komentáře z code review přes přihlášené GitHub CLI, ukládají surová data JSON pro offline přegenerování a pro každou položku zapíší jeden soubor Markdown s komentáři v původním pořadí. Obrázky z adres GitHub user-attachments, které přes API stáhnout nejde, stahuje krok v prohlížeči přes Playwright a odkazy vedou na lokální soubory.
     result: Opakované běhy vytvářejí stejný Markdown. Stahování obrázků přijímá jen veřejné cíle HTTP(S) s limity například 25 MiB na obrázek a 1 000 obrázků na repozitář v jednom běhu. Neúspěšné obrázky se zapíší pro pozdější opakovaný pokus.
     as_of: listopad 2026
   group: tools
   kind: Markdown archives with comments and images
+  summary: Export discussions and review comments to Markdown with GitHub CLI. Rebuild the archive offline from the saved JSON files.
   stack: [Python, Playwright]
   problem: Keep a readable offline copy of issues and pull requests, including from private repositories, with every comment and embedded image.
   approach: Export scripts read issues, pull requests, comments and review comments through the authenticated GitHub CLI, keep the raw JSON for offline regeneration and write one Markdown file per item in the original comment order. Images on GitHub user-attachment URLs, which the API cannot download, are fetched by a Playwright browser step and linked as local files.
@@ -185,12 +205,14 @@
 - name: ByteNoise
   cs:
     kind: Vratné znečitelnění textu pro web a desktop
+    summary: Webová a desktopová aplikace převádějí text na znaky Unicode a zpět. Jde o obfuskaci, která obsah nechrání před přečtením.
     problem: Aby text na první pohled nevypadal jako běžný čitelný text, ale bez předstírání, že jde o šifrování.
     approach: Bajty UTF-8 se kombinují operací XOR s deterministickou maskou podle pozice a ukládají se jako znaky Unicode od U+0100. Stejný formát používá desktopová aplikace v Tkinteru i statická webová aplikace na GitHub Pages. Dekódování ignoruje vložené mezery a zalomení řádků a přečte i starší formát s přímým posunem.
     result: Obě aplikace zpracují až 1 MiB textu v UTF-8 bez běhových závislostí třetích stran. README výslovně uvádí, že nejde o bezpečné šifrování a nehodí se pro tajné údaje.
     as_of: listopad 2026
   group: tools
   kind: Reversible text obfuscation for web and desktop
+  summary: Convert text to Unicode characters and back with a browser or desktop app. This reversible obfuscation provides no confidentiality.
   stack: [Python, Tkinter]
   problem: Make text stop looking like plain text at a glance, without pretending to be encryption.
   approach: UTF-8 bytes are XORed with a deterministic, position-based mask and stored as Unicode characters from U+0100. A Tkinter desktop app and a static GitHub Pages web app share the format, and decoding ignores pasted spaces and line breaks and still reads the older direct-offset format.
@@ -202,12 +224,14 @@
 - name: Pixel Horizons
   cs:
     kind: Animované motivy pro T3 Code
+    summary: Vyzkoušejte animované motivy T3 Code ve světlé i tmavé variantě. V náhledu před stažením uvidíte, jak se čte kód a terminál.
     problem: Na samotném obrázku krajiny těžko poznám, jestli přes něj půjde dobře číst kód, postranní panel nebo výpis z terminálu.
     approach: Ke každému motivu jsem připravil světlou a tmavou scénu. V galerii si přes obrázek můžete zapnout ukázku prostředí T3 Code, která používá stejné soubory motivu jako samotná aplikace.
     result: Před stažením si můžete vyzkoušet čitelnost obou variant. Odkaz na náhled zachová scénu, světlý nebo tmavý režim i zobrazení pracovního prostředí.
     as_of: prosinec 2026
   group: web
   kind: Animated pixel art themes for T3 Code
+  summary: Preview animated pixel art themes for T3 Code in light and dark modes. Check the contrast of code and terminal text before downloading.
   stack: [JavaScript, WebP, Python]
   featured: { order: 2 }
   problem: A landscape can look great on its own and still make it hard to read code, sidebar labels or terminal output.
@@ -221,12 +245,14 @@
 - name: Little Clip Factory
   cs:
     kind: Hra o automatizaci výroby a jejích následcích
+    summary: Začnete ručním ohýbáním drátu a postupně výrobu sponek automatizujete. O jednom ze dvou konců rozhodne, jak naložíte se zásobami.
     problem: Co se stane, když je jediným cílem továrny vyrobit co nejvíc kancelářských sponek?
     approach: Hráč nejdřív ohýbá drát ručně. Za utržené peníze pořídí lisy a časem i drony, které získávají suroviny na další drát. Vedle výrobní linky vidí, jak zásoby ubývají.
     result: Hra má dva konce. Hráč může suroviny vyčerpat, nebo omezit těžbu, nechat zásoby obnovovat a přitom splnit výrobní cíl.
     as_of: prosinec 2026
   group: web
   kind: A game about automating a paperclip factory
+  summary: Bend wire by hand, then automate a paperclip factory. How you manage the supply of raw materials determines which of two endings you reach.
   stack: [JavaScript, Canvas, Vite]
   featured: { order: 7 }
   problem: What happens when the only goal of a factory is to make as many paperclips as possible?
@@ -240,12 +266,14 @@
 - name: Local Camera Wall
   cs:
     kind: Živé náhledy síťových kamer v prohlížeči
+    summary: Na počítači s Windows zobrazíte v prohlížeči až 24 místních kamer RTSP. Rozložení záběrů si můžete uložit a přenést na jiné PC.
     problem: Při sledování dílny chci mít velký obraz pracovního stolu a zároveň vidět, kdo přijíždí na parkoviště nebo vchází do budovy.
     approach: Na počítači s Windows přijímá go2rtc obraz z kamer přes RTSP. V prohlížeči můžu jednotlivé záběry přesouvat a měnit jejich velikost. Rozložení se ukládá automaticky.
     result: V jednom okně můžu sledovat až 24 kamer. Nastavení kamer i rozložení obrazovky lze přenést na další počítač v zašifrovaném souboru.
     as_of: prosinec 2026
   group: web
   kind: A live camera dashboard for Windows
+  summary: View up to 24 local RTSP cameras in a browser on Windows. Resize the feeds and transfer the saved layout to another PC.
   stack: [Node.js, React, go2rtc]
   featured: { order: 10 }
   problem: A workshop view needs enough space to see the workbench, but I also want to keep an eye on the entrance and car park.
@@ -259,12 +287,14 @@
 - name: Paste to Copy
   cs:
     kind: Uložení obsahu schránky do souboru
+    summary: Vložte snímek obrazovky, text nebo odkaz a prohlížeč jej uloží jako soubor. Obsah schránky zůstává na zařízení.
     problem: Když mám snímek obrazovky ve schránce, musím kvůli uložení do souboru často otevřít editor.
     approach: Po vložení na stránku prohlížeč nabídne stažení obrázku v dodaném formátu. Text a odkazy ukládá do textového souboru a vložené adresy neotevírá.
     result: Snímek nebo poznámku si můžu uložit jediným vložením. Obsah schránky zůstává v zařízení a stránka neuchovává historii.
     as_of: prosinec 2026
   group: web
   kind: Save clipboard contents as a file
+  summary: Paste a screenshot, text or a link into the page to save it as a file. Clipboard contents stay on your device.
   stack: [Astro, JavaScript, Clipboard API]
   problem: With a screenshot on the clipboard, I often have to open an editor just to save it as a file.
   approach: Pasting into the page requests a download in the image format the browser supplies. Text and links go into a text file, so a pasted URL never opens.
@@ -277,12 +307,14 @@
 - name: Project board
   cs:
     kind: Odděluje fáze projektu od nasazených verzí
+    summary: Na tabuli sledujete fázi projektu zvlášť od cílové, testovací a produkční verze. Zdrojový kód je neveřejný.
     problem: Kanbanová karta může říkat „testování“, ale neřekne, že verze 1.4 je v testování, zatímco 1.3 běží v produkci.
     approach: Projekty procházejí vlastními sloupci a jejich cílové, testovací a produkční verze se sledují odděleně. Obsah nástěnek šifruje AES-256-GCM, přihlášení používá GitHub App s OAuth PKCE a agenti dostávají časově omezené API tokeny s oprávněními, která nikdy nepřesahují oprávnění jejich tvůrce.
     result: Aplikace je v provozu, zdrojový kód je neveřejný. Veřejný workflow denně kontroluje dostupnost, bezpečnostní hlavičky a odpověď 401 při anonymním přístupu k nástěnce. Kontrolu si může kdokoli zopakovat pomocí curl.
     as_of: září 2026
   group: web
   kind: Separates project phases from deployed versions
+  summary: Track each project’s phase separately from the target, test and production versions. The case study explains how the private board works.
   stack: [React 19, TypeScript, Cloudflare Workers, D1]
   featured: { order: 11, area: Backend and web }
   source: private
@@ -297,12 +329,14 @@
 - name: RC Audio Lab
   cs:
     kind: RC filtr, který můžete slyšet
+    summary: Poslechněte si, jak RC filtr mění zvuk, přepínejte mezi oběma verzemi a sledujte výpočet s dosazenými hodnotami.
     problem: Zápočtový projekt pro Univerzitu Tomáše Bati ve Zlíně, ve kterém lze nabíjení kondenzátoru a filtry prvního řádu vidět i slyšet.
     approach: Filtr běží v AudioWorkletu s koeficienty bilineární transformace předkorigovanými na mezní frekvenci. Rovnice se průběžně doplňují dosazenými hodnotami. A/B srovnání používá kytarový riff sestavený z jednoho nahraného tónu.
     result: Testy v Playwrightu v Chromiu a Firefoxu offline vykreslují produkční audio procesor a porovnávají naměřenou amplitudu a fázi s výpočtem. Výchozí horní propust musí testovací nahrávku zeslabit o více než 20 dB.
     as_of: září 2026
   group: web
   kind: An RC filter you can hear
+  summary: Hear how an RC filter changes the sound. Switch between the two signals and follow the equations with your current values.
   stack: [TypeScript, React 19, Web Audio, Vite]
   problem: A credit project for Tomas Bata University in Zlín, to make capacitor charging and first-order filters something you can see and hear.
   approach: The filter runs in an AudioWorklet with bilinear-transform coefficients prewarped at the cutoff. The equations update with the substituted values, and you can switch A/B on a guitar riff built from one recorded note.
@@ -315,12 +349,14 @@
 - name: WeTheGods
   cs:
     kind: Web kapely, ve které hraju na baskytaru
+    summary: Kapela upravuje koncerty v Pages CMS. Denní sestavení webu přesune starší termíny do archivu a zachová odkazy na jednotlivé akce.
     problem: Kapela potřebovala web, který si členové sami upraví a nebudou se muset starat o server.
     approach: Statický web v Astro na GitHub Pages. Koncerty, vydané nahrávky a sestava jsou v YAML, upravují se přes Pages CMS a ověřují při sestavení, takže chybná úprava se nezveřejní. Každý koncert má vlastní stránku a soubor do kalendáře.
     result: Po koncertě se jeho stránka při dalším denním sestavení přesune do archivu. Fanoušci se na původní adrese pořád dostanou k místu konání a zveřejněné sestavě kapel. Před nasazením kontroluji i odkazy mezi českou a anglickou verzí.
     as_of: září 2026
   group: web
   kind: Website for the band I play bass in
+  summary: See how the band edits shows in Pages CMS and how the daily Astro build archives past dates without breaking event links.
   stack: [Astro 7, Pages CMS, GitHub Actions]
   featured: { order: 14, area: Backend and web }
   problem: The band needed a site its members can update themselves, with no server to look after.
@@ -334,12 +370,14 @@
 - name: Skloservis Brod
   cs:
     kind: Dvojjazyčný web sklenářství
+    summary: Český a anglický web sklenářství propojuje výrobky s fotkami realizací a poptávkou. Galerie lze ovládat i klávesnicí.
     problem: Sklenářství v Uherském Brodě potřebovalo zachovat odkazy na výrobky ze starého webu a upravovat otevírací dobu bez zásahu do kódu.
     approach: Statický český a anglický web v Astro s obsahem v YAML, který se upravuje přes Pages CMS. Lokální optimalizované fotografie, filtry kategorií a galerie jednotlivých produktů představují práci. Otevírací dobu i časově omezená oznámení lze upravovat.
     result: Web běží na skloservis-brod.cz s galeriemi ovladatelnými klávesnicí a poptávkovým formulářem. GitHub Actions ověřuje obsah, typy a testy před sestavením a zveřejněním na GitHub Pages.
     as_of: říjen 2026
   group: web
   kind: Bilingual glass workshop website
+  summary: See how a bilingual glass workshop site connects products to real project photos and enquiries, with galleries that work by keyboard.
   stack: [Astro 7, TypeScript, Pages CMS, GitHub Actions]
   featured: { order: 15, area: Backend and web }
   problem: A glass workshop in Uherský Brod needed its old product links to keep working and a way to update opening hours without editing code.
@@ -353,12 +391,14 @@
 - name: Exhalace
   cs:
     kind: Koncertní web s editací v Pages CMS
+    summary: Kapela upravuje koncerty, repertoár a sestavu v Pages CMS. Před nasazením webu v Astru se kontrolují data i sestavení.
     problem: Modernizovat první web Exhalace, české rockové coverkapely, tak aby kapela mohla upravovat koncerty a obsah bez zásahu do kódu.
     approach: Statický web v Astro zachovává původní tmavý vzhled se skleněnými prvky. Koncerty, repertoár, galerie, sestava a nastavení jsou v YAML, upravují se přes Pages CMS a při sestavení je ověřuje Zod. Každý koncert má vlastní stránku a soubor do kalendáře a formulář pro objednání koncertu přeposílá FormSubmit bez vlastního serveru.
     result: Web běží na exhalace.cz přes GitHub Pages. Každý pull request spouští Prettier, astro check, sestavení a Lighthouse CI a denní sestavení přesouvá odehrané koncerty do archivu.
     as_of: listopad 2026
   group: web
   kind: A gig calendar the band edits in Pages CMS
+  summary: The band edits its gig calendar, repertoire and line-up in Pages CMS. See how the Astro site checks those edits before deployment.
   stack: [Astro 7, Pages CMS, FormSubmit]
   problem: Modernise the first website of Exhalace, a Czech rock cover band, so the band can update concerts and content without touching code.
   approach: A static Astro site keeps the original dark, glassy look. Concerts, repertoire, gallery, line-up and settings live in YAML edited through Pages CMS and validated with Zod at build time, each concert gets its own page and calendar file, and FormSubmit relays the booking form without a server.
@@ -371,12 +411,14 @@
 - name: Media Downloader
   cs:
     kind: Stažení zvuku nebo videa z veřejného odkazu
+    summary: Webová aplikace připraví zvuk nebo video z veřejného odkazu. Popis projektu vysvětluje zpracování přes FFmpeg i limity stahování.
     problem: Stáhnout jeden zvukový nebo video soubor z veřejné URL přes malou hostovanou službu, která musí zůstat bezpečná a v přísných serverových limitech.
     approach: Statický frontend na GitHub Pages volá backend s Flaskem a FFmpeg na alwaysdata. Hlavním nástrojem je yt-dlp a připnutá verze youtube-dl slouží jako záloha jen pro přímé odkazy na jedno video z YouTube. Každá úloha běží v izolovaném pomocném procesu, obecný extraktor je vypnutý a všechny výsledky DNS musí být globálně směrovatelné, aby se snížilo riziko server-side request forgery.
     result: Produkční nastavení omezuje média na 120 minut a 216 MiB na soubor, zpracovává jednu extrakci najednou a každému klientovi povoluje pět operací za hodinu. Média s DRM, za paywallem, soukromá a probíhající živá vysílání se odmítají. Hotové soubory se plánovaně mažou hned po úplném stažení, opuštěné po 10 nebo 30 minutách podle velikosti.
     as_of: listopad 2026
   group: web
   kind: Audio and video downloads from public links
+  summary: See how a web app processes public links into audio or video downloads with FFmpeg and limits the size and duration of each job.
   stack: [Python, Flask, FFmpeg]
   problem: Fetch one audio or video file from a public media URL through a small hosted service that has to stay safe and inside tight server limits.
   approach: A static GitHub Pages front end calls a Flask and FFmpeg backend on alwaysdata. yt-dlp is the main engine, with a pinned youtube-dl fallback only for direct single YouTube videos; each job runs in an isolated helper process, the generic extractor is disabled and every DNS result must be globally routable, to reduce server-side request forgery risk.
@@ -388,12 +430,14 @@
 - name: DownloadGithubDir
   cs:
     kind: Složka z GitHubu jako ZIP v prohlížeči
+    summary: Stáhněte jednu složku z GitHubu jako ZIP. Výběr souborů i vytvoření archivu proběhne přímo v prohlížeči.
     problem: Stáhnout jednu složku z repozitáře na GitHubu bez klonování celého repozitáře.
     approach: Stránka načte obsah složky přes GitHub Git Trees API, soubory stáhne paralelně a v prohlížeči je zabalí do ZIPu pomocí JSZip. Volitelná větev, tag nebo token umožní stáhnout konkrétní verzi, získat vyšší limity API nebo přistoupit k soukromým repozitářům. Token se posílá jen na adresy GitHub API a nikam se neukládá.
     result: Verze 1.0.1 běží jako statická stránka na GitHub Pages. Kvůli paměti prohlížeče končí na 4 000 souborech nebo 250 MiB a odmítne zkrácené stromy, složky se submoduly i nebezpečné názvy souborů, místo aby vytvořila neúplný ZIP.
     as_of: listopad 2026
   group: web
   kind: Zip a GitHub folder in the browser
+  summary: Download a single GitHub folder as a ZIP file. The browser lists the folder, fetches its files and builds the archive locally.
   stack: [JavaScript, JSZip]
   problem: Download a single folder from a GitHub repository without cloning the whole repository.
   approach: The page lists the folder through GitHub's Git Trees API, fetches the files in parallel and packs them into a ZIP with JSZip, entirely in the browser. An optional branch, tag or token covers specific releases, higher rate limits and private repositories; the token goes only to GitHub API URLs and is never stored.
@@ -406,12 +450,14 @@
 - name: art_by_justyna
   cs:
     kind: Web výtvarné umělkyně
+    summary: Portfolio výtvarné umělkyně vytvořené v HTML a CSS. Otevřete živý web na GitHub Pages nebo si prohlédněte zdrojový kód.
     problem: Výtvarná umělkyně potřebovala web, na kterém představí svou tvorbu.
     approach: Statický web v HTML a CSS.
     result: Zveřejněno na GitHub Pages.
     as_of: listopad 2026
   group: web
   kind: Website for an artist
+  summary: Explore an artist’s portfolio built with HTML and CSS. Open the live site on GitHub Pages or inspect the source code.
   stack: [HTML, CSS]
   problem: An artist needed a website to present their art.
   approach: A static website built with HTML and CSS.
@@ -424,12 +470,14 @@
 - name: Petr Teplý
   cs:
     kind: Jednostránkový web firmy poskytující obchodní podporu
+    summary: Jednostránkový web představuje služby obchodní podpory v Evropě. Načítá písma a obrázky lokálně a nepoužívá analytiku.
     problem: Firma poskytující obchodní podporu potřebovala jednostránkový web, který představí její profil, odbornost, zkušenosti a trhy napříč Evropou.
     approach: Jedna stránka HTML s vloženým CSS a JavaScriptem. Sekce se při posouvání postupně zobrazují, pokud návštěvník nepreferuje omezený pohyb, na úzkých displejích se hlavička při posouvání dolů skryje a písma i obrázky se načítají přímo z webu.
     result: Běží na GitHub Pages bez kontaktního formuláře, analytiky, reklamních cookies a bez ukládání dat v prohlížeči.
     as_of: listopad 2026
   group: web
   kind: One-page website for a commercial support business
+  summary: A single-page site presents a commercial support business and its European markets. It serves fonts and images locally without analytics.
   stack: [HTML, CSS]
   problem: A commercial support business needed a one-page site presenting its profile, expertise, background and markets across Europe.
   approach: A single HTML page with inline CSS and JavaScript. Sections reveal on scroll unless the visitor prefers reduced motion, the header hides while scrolling down on narrow screens, and fonts and images load from the site itself.
@@ -442,12 +490,14 @@
 - name: Lensvia
   cs:
     kind: Telefon s Androidem jako webkamera
+    summary: Použijte telefon s Androidem jako webkameru přes USB nebo místní Wi-Fi. Na telefonu můžete přepínat kamery, otáčet obraz a přibližovat.
     problem: Když při videohovoru sklopím displej notebooku, abych ukázal něco na stole, skoro nevidím, s kým mluvím.
     approach: Lensvia přenáší obraz z telefonu do počítače přes USB nebo místní Wi-Fi. Na telefonu můžu přepínat mezi přední a zadní kamerou, obraz otočit nebo přiblížit.
     result: Telefon můžu namířit na stůl a dál sledovat hovor na monitoru. Ve Windows se Lensvia zobrazí jako kamera v kompatibilních 64bitových aplikacích s podporou DirectShow. V Linuxu využívá v4l2loopback a na macOS virtuální kameru OBS.
     as_of: prosinec 2026
   group: android
   kind: An Android phone as a webcam
+  summary: Use an Android phone as a webcam over USB or local Wi-Fi. Switch cameras, rotate the picture and zoom from the phone.
   stack: [Camera2, MediaCodec, H.264, DirectShow]
   featured: { order: 3, area: Android apps }
   problem: To show something on my desk during a video call, I have to tilt the laptop screen until I can barely see the other person.
@@ -461,12 +511,14 @@
 - name: Airwave Revival
   cs:
     kind: Offline mapy pro lyžařské brýle Oakley Airwave
+    summary: Mapy pěti lyžařských areálů, rychloměr a kompas pro displej Recon Snow2 v brýlích Oakley Airwave 1.5. Trasu lze exportovat do GPX.
     problem: Na svahu se v rukavicích špatně ovládá telefon. Rychlost a cestu k další lanovce je praktické vidět přímo v brýlích i bez mobilního signálu.
     approach: Pro displej Recon Snow2 v brýlích Oakley Airwave 1.5 jsem napsal aplikaci s rychloměrem, kompasem a mapami pěti areálů. Mezi obrazovkami se přepíná ovladačem na rukavici.
     result: Po jízdě si můžu trasu prohlédnout na offline mapě v telefonu nebo ji uložit do GPX. Ověřená je jen kombinace Snow2 a firmwaru Recon 3.0, sestavení 6766.
     as_of: prosinec 2026
   group: android
   kind: Offline ski maps for Oakley Airwave goggles
+  summary: Offline maps for five ski areas, a speedometer and a compass for the Recon Snow2 display in Oakley Airwave 1.5 goggles. Export a run as GPX.
   stack: [Java, Android, GPX]
   featured: { order: 6, area: Android apps }
   problem: A phone is awkward to use with ski gloves on. A display inside the goggles can show speed and the route to the next lift even without mobile service.
@@ -480,12 +532,14 @@
 - name: DictaTap
   cs:
     kind: Offline diktování a předčítání na Androidu
+    summary: Nadiktujte zprávu přímo do textového pole v Androidu a nechte si ji přečíst. Po stažení modelů fungují obě funkce offline.
     problem: Při psaní zprávy chci nadiktovat odpověď a poslechnout si ji ještě před odesláním. Přepínání mezi klávesnicí, diktafonem a čtečkou mě zdržuje.
     approach: Plovoucí mikrofon vloží přepis přímo do rozepsané zprávy. Předčítání se zapíná zvlášť a hlas si můžu vyzkoušet ještě před povolením přístupu k textu na obrazovce.
     result: Po stažení modelů můžu diktovat i poslouchat text bez připojení k internetu. Pro češtinu a angličtinu jsou k dispozici hlasy Pocket TTS.
     as_of: prosinec 2026
   group: android
   kind: Offline dictation and reading aloud on Android
+  summary: Dictate into an Android text field and listen to text read aloud. Both features work offline once the models are downloaded.
   stack: [Kotlin, Jetpack Compose, Pocket TTS]
   problem: I want to dictate a reply and hear it back before sending it. Switching between a keyboard, a recorder and a reader interrupts the conversation.
   approach: A floating microphone inserts the transcript directly into the message. Reading aloud is optional, and I can try a voice before granting access to the text on screen.
@@ -498,12 +552,14 @@
 - name: BootBell
   cs:
     kind: Vzdálené probouzení počítače přes Tailscale
+    summary: Telefon přes Tailscale požádá domácí zařízení o odeslání paketu Wake-on-LAN. Odezvu počítače lze ověřit zvlášť.
     problem: Když jsem mimo domov, spící počítač se přes Tailscale neozve. Povel k probuzení musí přijít z jeho místní sítě.
     approach: Telefon pošle požadavek přes Tailscale spárovanému zařízení, které doma zůstává zapnuté. Třeba Raspberry Pi pak vyšle do místní sítě paket Wake-on-LAN.
     result: Aplikace rozlišuje odeslání paketu a dostupnost počítače. Volitelná kontrola ověří, jestli vybraná služba odpovídá. Samotné probuzení závisí na hardwaru a jeho nastavení.
     as_of: prosinec 2026
   group: android
   kind: Remote PC wake-up over Tailscale
+  summary: Send a Wake-on-LAN request from your phone through a home device over Tailscale. A separate check can test whether a PC service responds.
   stack: [Flutter, Go, Tailscale, Wake-on-LAN]
   problem: When I’m away from home, a sleeping PC can’t answer a Tailscale request. The wake packet needs to come from a device on its local network.
   approach: My phone sends a request over Tailscale to a paired device that stays on at home. That device, which can be a Raspberry Pi, sends the Wake-on-LAN packet locally.
@@ -516,6 +572,7 @@
 - name: ScanGlint
   cs:
     kind: Skener dokumentů s OCR pro Android
+    summary: Naskenujte dokument v Androidu, rozpoznejte text přímo v telefonu a vytvořte kopii s trvale zakrytými údaji.
     problem: Skenování dokumentů na Androidu by nemělo vyžadovat účet ani správce souborů.
     approach: Snímání zajišťuje skener dokumentů Google ML Kit. OCR běží v zařízení. Začernění se trvale zapisuje do chráněné revize, podpisy a razítka lze použít opakovaně. Orientace se opravuje pouze tehdy, když úhel textových řádků poskytuje spolehlivý podklad.
     result: Verze 1.8.2 pro Android 10 a novější, na GitHubu pod licencí MIT se všemi funkcemi odemčenými, bez vlastního oprávnění k internetu a s pěti jazyky rozhraní.
@@ -523,6 +580,7 @@
   formerly: ScanIt
   group: android
   kind: Android document scanner with on-device OCR
+  summary: Scan a document on Android, recognise text on the device and save a separate revision with redactions burned into the image.
   stack: [Kotlin, Jetpack Compose, ML Kit]
   featured: { order: 8, area: Android apps }
   problem: Scanning a document on Android should not need an account or a file manager.
@@ -536,12 +594,14 @@
 - name: RainReel
   cs:
     kind: Předpověď, která uvádí své zdroje
+    summary: Předpověď na telefonu porovnává několik modelů počasí. Pro česká místa zahrnuje i ALADIN od ČHMÚ. Projekt popisuje také test teplot.
     problem: Modely počasí se rozcházejí a jediná předpověď to skrývá. Čeští uživatelé navíc očekávají data ČHMÚ.
     approach: Aplikace načítá několik rodin modelů a při alespoň třech hodnotách počítá robustní medián přímo v zařízení. Pro české lokality přidává ČHMÚ ALADIN, pozorovaný radar, mapy DWD ICON a pětiletý archiv NASA POWER. Detail uvádí, které modely přispěly.
     result: Při zpětném vyhodnocení teplot na 313 případech měl medián tří modelů nižší souhrnnou chybu než Open-Meteo Best Match. Zpráva zachovává neúspěchy na jednotlivých stanicích a aplikace netvrdí, že je přesnější než ostatní.
     as_of: září 2026
   group: android
   kind: A forecast that names its sources
+  summary: Compare forecasts from several weather models, including ALADIN for Czech locations. See how the app combines results and tests temperature estimates.
   stack: [Kotlin, Jetpack Compose]
   featured: { order: 13, area: Android apps }
   problem: Weather models disagree and a single forecast hides it. Czech users also expect ČHMÚ data.
@@ -558,6 +618,7 @@
 - name: Intoniva
   cs:
     kind: Offline ladička hudebních nástrojů
+    summary: Nalaďte kytaru, baskytaru nebo ukulele offline. Můžete upravit referenční tón A4 a přepínat mezi automatickým a ručním laděním.
     problem: Ladička má otevřít rovnou ladění, bez účtu, reklam a sítě.
     approach: Automatický, ruční a chromatický režim, předvolby pro kytary, baskytary, ukulele a smyčcové nástroje, nastavitelná referenční frekvence A4, detekce tempa v zařízení a analýza akordů lokálních audio souborů. Potlačení zpětné vazby omezuje zachycení potvrzovacího tónu detektorem.
     result: Zdarma na Google Play se všemi funkcemi a zcela bez síťového oprávnění.
@@ -565,6 +626,7 @@
   formerly: TuneItAll
   group: android
   kind: Offline instrument tuner
+  summary: Tune a guitar, bass or ukulele offline. Adjust the A4 reference pitch and switch between automatic and manual tuning.
   stack: [Kotlin, Jetpack Compose, audio DSP]
   featured: { order: 12, area: Android apps }
   problem: A tuner should open on the tuner, without an account, ads or network.
@@ -581,12 +643,14 @@
 - name: PenJot
   cs:
     kind: Offline sešity pro telefon a tablet
+    summary: Spojte rukopis, psaný text, obrázky a zvýraznění PDF v jednom sešitu pro Android. Zápisky fungují offline bez účtu.
     problem: Studenti chtějí mít ručně psané poznámky, psaný text a importovaná PDF v jednom soukromém sešitu, který funguje offline na telefonu i tabletu.
     approach: Stránky v pevném pořadí spojují AndroidX Ink s přítlakem, potlačením dlaně a predikcí pohybu, psaní textu přes celou stránku, kapitoly, obrázky, chytré tvary a zvýrazňování v PDF. Import PDF běží v izolovaném procesu, OCR v zařízení zpřístupní text importovaných obrázků vyhledávání a přenosné zálohy se před sloučením nebo nahrazením ověřují.
     result: Verze 0.10.3 pro Android 10 a novější pod licencí Apache 2.0, bez vlastního účtu, reklam, analytiky a cloudové synchronizace. Verze 0.10.0-beta.2 prošla 651 testy na fyzickém telefonu s Androidem 10. Chování hardwarových stylusů ještě čeká na ověření s kompatibilním aktivním perem.
     as_of: listopad 2026
   group: android
   kind: Offline notebooks for phones and tablets
+  summary: Combine handwriting, typed notes, images and PDF highlights in an offline Android notebook. No account is needed.
   stack: [Kotlin, Jetpack Compose, AndroidX Ink]
   problem: Students want handwriting, typed notes and imported PDFs in one private notebook that works offline on phones and tablets.
   approach: Ordered paper pages combine AndroidX Ink with pressure, palm cancellation and motion prediction, full-page typing, chapters, images, smart shapes and PDF highlights. PDF import runs in an isolated process, on-device OCR makes imported image text searchable, and portable backups are validated before they merge or replace anything.
@@ -599,12 +663,14 @@
 - name: TideDiary
   cs:
     kind: Soukromý offline menstruační kalendář
+    summary: Zaznamenávejte cyklus, náladu a příznaky do kalendáře v Androidu. Data jednotlivých profilů zůstávají v místní databázi.
     problem: Menstruační kalendář uchovává citlivé zdravotní údaje, a proto by měl fungovat bez účtu, reklam a připojení k síti.
     approach: Aplikace postavená na kalendáři ukládá menstruaci, příznaky, náladu, známky plodnosti a další denní záznamy do lokální databáze, se samostatnými profily a jednoduchým, standardním nebo podrobným zobrazením. Odhady vycházejí z vlastních zaznamenaných intervalů, ojedinělé odchylky nezapočítávají do typické délky, ukazují svou nejistotu a zůstávají vidět vedle skutečného průběhu.
     result: Android 10 a novější, licence Apache 2.0, bez oprávnění k síti a se šesti jazyky rozhraní. README uvádí, že předpovědi jsou kalendářní odhady, které nic nediagnostikují, nepotvrzují ovulaci a neslouží jako antikoncepce.
     as_of: listopad 2026
   group: android
   kind: Private offline period tracker
+  summary: Track periods, symptoms and mood in an offline Android calendar. Separate profiles keep their records in a local database.
   stack: [Kotlin, Jetpack Compose]
   problem: A period tracker holds sensitive health data, so it should work without an account, ads or a network connection.
   approach: A calendar-first app stores periods, symptoms, mood, fertility signs and other daily records in a local database, with separate profiles and Simple, Standard or Detailed views. Estimates come from the user's own recorded intervals, leave isolated outliers out of the typical length, show their uncertainty and stay visible beside what actually happened.
@@ -617,6 +683,7 @@
 - name: CodaCue
   cs:
     kind: Offline správce PDF a čtečka setlistů pro hudebníky
+    summary: Seřaďte noty v PDF do koncertního programu a čtěte je bez přerušení mezi skladbami. Na tabletu lze zobrazit dvě strany vedle sebe.
     problem: Hudebníci, kteří čtou noty z telefonu nebo tabletu, potřebují setlisty, poznámky a otáčení stránek, které fungují offline.
     approach: Importovaná PDF se ověří, uloží do soukromého úložiště a řadí do neomezeného počtu setlistů, které se čtou plynule přes hranice skladeb. K dispozici je zobrazení jedné stránky, poloviny stránky a na tabletu dvou stránek a stránky lze otáčet pedálem přes Bluetooth nebo klávesnicí. Poznámky jsou v samostatné vrstvě a obrazovka i export PDF používají stejný vykreslovač, takže exportovaná kopie odpovídá obrazovce a originál zůstane beze změny.
     result: Android 10 a novější, licence MIT, bez účtu, reklam, analytiky, cloudové služby a oprávnění k internetu. Zálohy se před atomickým obnovením s možností návratu ověřují v dočasném umístění. Skenování přenechává aplikaci ScanGlint a naskenovaná PDF nemají OCR.
@@ -624,6 +691,7 @@
   formerly: SheetSet
   group: android
   kind: Offline PDF organizer and setlist reader for musicians
+  summary: Arrange PDF scores into setlists and read continuously across songs. On a tablet, display two pages side by side.
   stack: [Kotlin, Jetpack Compose]
   problem: Musicians reading scores from a phone or tablet need setlists, annotations and page turns that work offline.
   approach: Imported PDFs are validated into private storage and arranged into unlimited setlists that read continuously across scores, with Single, Half and tablet Two-page layouts and Bluetooth pedal or keyboard page turns. Annotations live on a separate layer, and the screen and the PDF export share one renderer, so the exported copy matches the screen while the original stays untouched.
@@ -636,12 +704,14 @@
 - name: QR Code Scanner & Creator
   cs:
     kind: Čtení a tvorba QR kódů v telefonu
+    summary: Načtěte QR kód fotoaparátem nebo z obrázku v Androidu. Vlastní kód můžete upravit a sdílet jako PNG.
     problem: Skenovat QR kódy a vytvářet stylované kódy na Androidu tak, aby skenování i tvorba probíhaly v zařízení.
     approach: Skenování používá CameraX nebo výběr fotek v Androidu se ZXing a rozpoznaný obsah, například Wi-Fi, kontakt nebo událost v kalendáři, předá odpovídající aplikaci v Androidu. Generátor zvládá devět typů obsahu od textu a webových adres po Wi-Fi, kontakty a události, s vlastními barvami, čtvercovými, zaoblenými nebo tečkovými moduly a volitelným logem.
     result: Kódy se sdílejí jako soubory PNG 2048 × 2048 bez oprávnění k úložišti, s rozhraním v angličtině a češtině. Bezplatná verze zobrazuje reklamy s nastavením souhlasu a QR Premium přes Google Play je odstraní. Snímky z kamery, obrázky ani obsah QR kódů se reklamní službě neposílají.
     as_of: listopad 2026
   group: android
   kind: Scan and style QR codes on Android
+  summary: Scan a QR code with the Android camera or choose an image. Style a new code and share it as a PNG file.
   stack: [Kotlin, CameraX, ZXing]
   problem: Scan QR codes and create styled ones on Android, with scanning and creation kept on the device.
   approach: Scanning uses CameraX or the Android Photo Picker with ZXing, and recognized Wi-Fi, contact, calendar and other content is handed to the matching Android app. The creator covers nine content types, from text and websites to Wi-Fi, contacts and events, with custom colors, square, rounded or dot modules and an optional logo.
@@ -654,12 +724,14 @@
 - name: Location Mock
   cs:
     kind: Jednoduché ovládání simulované polohy bez sledování
+    summary: Nastavte testovací polohu v Androidu pomocí souřadnic, adresy nebo města. Samotná změna souřadnic nemění IP adresu.
     problem: Nastavit simulovanou polohu na Androidu malou aplikací, která neukládá historii polohy a nemá žádný vlastní backend.
     approach: Přesné souřadnice, vyhledání adresy přes geokodér Androidu nebo předvolená města předá aplikace službě na popředí, která simulovanou polohu drží, dokud ji uživatel nezastaví v aplikaci nebo v oznámení. Verze z Google Play nemá oprávnění k internetu ani službu VPN. Samostatná verze z GitHubu přidává vestavěného klienta WireGuard pro konfiguraci, kterou si uživatel naimportuje.
     result: Licence Apache 2.0, bez reklam, analytiky a účtu. README upozorňuje, že Android vložené souřadnice označuje jako simulované a že souřadnice GPS nemění IP adresu.
     as_of: listopad 2026
   group: android
   kind: Minimal mock-location control with no tracking
+  summary: Set a mock Android location by coordinates, address or city. Changing GPS coordinates alone leaves the IP address unchanged.
   stack: [Kotlin]
   problem: Set a mock location on Android with a small app that keeps no location history and runs no backend of its own.
   approach: Exact coordinates, address search through Android's geocoder or city presets feed a foreground service that keeps the mock location active until it is stopped from the app or the notification. The Google Play build has no Internet permission or VPN service; the separate GitHub build adds an embedded WireGuard client for a configuration the user imports.
@@ -671,12 +743,14 @@
 - name: scrollit
   cs:
     kind: Plovoucí nástroj pro automatické posouvání
+    summary: Plovoucím tlačítkem na telefonu spustíte a zastavíte posouvání v jiných aplikacích. Na výběr je 30 rychlostí.
     problem: Číst dlouhou stránku na Androidu bez dotyku vyžaduje plynulé automatické posouvání, jenže mnoho aplikací, včetně Ultimate Guitar Tabs, ignoruje kolečko myši.
     approach: Přetahovatelný plovoucí ovladač nad ostatními aplikacemi spouští a zastavuje posouvání a nastavuje rychlost ve 30 úrovních. Režim Touch používá gesta přes službu přístupnosti, režim AutoScroll přes Shizuku drží jeden systémový dotyk a posouvá ho každých 16 ms, takže posun je plynulý podobně jako posouvání prostředním tlačítkem myši ve Windows.
     result: Vydáno na GitHubu jako APK v1.0.0 podepsané ladicím klíčem pro Android 14 a novější, určené pro telefony Samsung. Verze 1.0.1 žádá výslovný souhlas s gesty přístupnosti a odstraňuje nepoužívaný přístup k obsahu obrazovky. Když zvolený způsob posouvání není dostupný, aplikace zobrazí chybu a potichu nepřepne na jiný režim.
     as_of: listopad 2026
   group: android
   kind: Floating auto-scroll utility
+  summary: Start or stop scrolling in other Android apps with a floating control. Choose from 30 speeds and compare the two scrolling modes.
   stack: [Kotlin, Shizuku]
   problem: Reading a long page on Android without touching the screen needs steady automatic scrolling, yet many apps, including Ultimate Guitar Tabs, ignore mouse-wheel events.
   approach: A draggable floating overlay starts and stops scrolling in other apps and sets one of 30 speed levels. Touch mode uses Accessibility gestures; AutoScroll mode uses Shizuku to hold one system-level touch and move it every 16 ms, which gives a continuous scroll similar to middle-click scrolling on Windows.
@@ -688,12 +762,14 @@
 - name: SumRead
   cs:
     kind: Předčítání textu z obrazovky (archivováno)
+    summary: Archivovaný projekt pro Android rozpoznává text z vybrané části obrazovky a čte ho nahlas v zařízení. Volitelné shrnutí používá externí AI.
     problem: Získat text z libovolné části obrazovky, nechat si ho přečíst, shrnout nebo se na něj zeptat, přičemž výchozí zpracování probíhá v zařízení.
     approach: Plovoucí tlačítko spustí snímání vybrané oblasti přes MediaProjection se souhlasem uživatele a OCR z ML Kit i převod textu na řeč v Androidu běží v zařízení. Volitelná shrnutí a chat nad zachyceným textem, uchovávaný jen v paměti, používají Groq, Gemini nebo OpenAI s vlastním klíčem, který šifruje Android Keystore.
     result: Zachycený text ani historie chatu se ve výchozím stavu neukládají. Veřejná vydání APK zůstávají zablokovaná, dokud nebude zajištěna kontinuita podpisu a sestavení bez ladicího režimu. Zdrojový kód je veřejný, ale proprietární.
     as_of: listopad 2026
   group: android
   kind: On-device screen reader with OCR (archived)
+  summary: This archived Android project reads a selected screen region aloud using on-device OCR. Optional summaries use an external AI service.
   stack: [Kotlin, Jetpack Compose, ML Kit]
   problem: Pull the text out of any part of the screen to hear it, summarize it or ask about it, with local processing as the default.
   approach: A floating overlay starts a user-approved MediaProjection capture of a selected region, and ML Kit OCR and Android text-to-speech run on the device. Optional summaries and a memory-only chat grounded in the captured text use Groq, Gemini or OpenAI with the user's own key, encrypted with Android Keystore.
@@ -705,12 +781,14 @@
 - name: Margin
   cs:
     kind: Markdown editor s živým náhledem v Chromu
+    summary: Upravujte místní soubor Markdown v Chromu. Vedle textu vidíte náhled tabulek, diagramů a rovnic i bez připojení.
     problem: Při psaní README chci hned vidět, jak se na GitHubu zobrazí tabulka nebo diagram, ještě než soubor nahraju.
     approach: Rozšíření otevře místní soubor a vedle zdrojového textu zobrazuje náhled. Pro diagramy používá Mermaid a pro matematické vzorce KaTeX. Obě knihovny načte až ve chvíli, kdy se k nim v dokumentu přiblížím.
     result: Tabulky, diagramy i vzorce můžu zkontrolovat offline a změny uložit zpátky do souboru. Z panelu nástrojů se vrátím do otevřeného dokumentu, aniž bych přišel o rozepsaný text.
     as_of: prosinec 2026
   group: extensions
   kind: A Markdown editor with live preview in Chrome
+  summary: Edit a local Markdown file in Chrome. Preview tables, diagrams and equations beside the source, even offline.
   stack: [TypeScript, Manifest V3, Mermaid, KaTeX]
   featured: { order: 9 }
   problem: When I write a README, I want to see how a table or diagram will look on GitHub before I push the file.
@@ -724,12 +802,14 @@
 - name: Page Copy
   cs:
     kind: Snímky a offline kopie celých webových stránek
+    summary: Rozšíření pro Chromium uloží celou stránku jako snímek PNG, převede obsah do Markdownu nebo vytvoří archiv pro offline čtení.
     problem: Na snímek obrazovky se dlouhá stránka nevejde. Když několik snímků spojím ručně, pořád v nich nemůžu vyhledávat text.
     approach: Rozšíření pro Chromium načte i obrázky, které se objeví až při posouvání stránky. Potom nabídne snímek v původním rozlišení, text v Markdownu nebo archiv stránky.
     result: Pro kontrolu vzhledu si můžu uložit PNG a pro práci s textem zkopírovat Markdown. Po dokončení se stránka vrátí na původní místo.
     as_of: prosinec 2026
   group: extensions
   kind: Full-page screenshots and offline web archives
+  summary: Capture a full page as a PNG, extract its text as Markdown or save an offline archive with this Chromium extension.
   stack: [JavaScript, Manifest V3, Chrome DevTools Protocol]
   problem: A long page won’t fit in one screen capture. Stitching several screenshots together still leaves me with text I can’t search.
   approach: I built a Chromium extension that loads images as it scrolls through the page. It can capture the page at its original resolution, extract Markdown or save an offline archive.
@@ -742,12 +822,14 @@
 - name: Tab equalizer
   cs:
     kind: Zvukový ekvalizér pro jednotlivé karty v Chrome, Chromiu a Brave
+    summary: Upravte zvuk jedné karty v Chromu, Chromiu nebo Brave. K dispozici je desetipásmový ekvalizér, předzesilovač a kompresor.
     problem: Upravit zvuk jedné karty prohlížeče beze změny zbytku prohlížeče nebo systémového zvuku.
     approach: Rozšíření pro Manifest V3 zachytává jen kartu, kterou uživatel zapne, a vede její zvuk přes řetězec Web Audio v offscreen dokumentu s předzesílením, 10pásmovým ekvalizérem, kompresorem, vyvážením nebo monem, hlavní hlasitostí až 200 % a závěrečným limiterem. Nastavení ve výchozím stavu platí jen pro kartu, lze si ho zapamatovat pro web a předvolby se importují a exportují jako JSON.
     result: Podporuje Chrome, Chromium a Brave bez oprávnění k webům, účtů, analytiky a síťových požadavků rozšíření. CI před zveřejněním vydání s kontrolními součty SHA-256 načte skutečné rozbalené rozšíření v Chromium for Testing.
     as_of: listopad 2026
   group: extensions
   kind: Per-tab audio equalizer for Chrome, Chromium and Brave
+  summary: Adjust the sound of one tab in Chrome, Chromium or Brave with a ten-band equalizer, preamp and compressor.
   stack: [JavaScript, Web Audio, MV3]
   problem: Adjust the sound of one browser tab without changing the rest of the browser or the system audio.
   approach: A Manifest V3 extension captures only a tab the user enables and runs its audio through an offscreen Web Audio chain with preamp, 10-band EQ, compressor, balance or mono, master volume up to 200% and a final limiter. Settings stay per tab by default, can be remembered per site, and presets import and export as JSON.
@@ -759,12 +841,14 @@
 - name: No Cookies & Ads
   cs:
     kind: Blokování reklam, sledování, cookies třetích stran a cookie lišt
+    summary: Rozšíření blokuje reklamy a sledovací prvky a skrývá lišty cookies. Samotné skrytí lišty neznamená odmítnutí souhlasu.
     problem: Reklamy, sledovací prvky, cookies třetích stran a cookie lišty zahlcují prohlížení a jejich blokování by nemělo vyžadovat telemetrii ani účet.
     approach: Engine AdGuard pro MV3 filtruje požadavky a skrývá prvky stránek s výchozí přísnou sadou filtrů včetně českých a slovenských seznamů a s připnutými doplňky ze seznamů Brave. Rozšíření žádá Chrome o blokování cookies třetích stran a vypnutí Related Website Sets. Strukturální záloha skrývá pevně umístěné lišty souhlasu podle rozvržení, ne podle jazyka stránky, a nikdy za uživatele nepotvrdí souhlas.
     result: Licence GPL-3.0, bez analytiky, telemetrie, účtu a vzdáleně spouštěného kódu. Testy v prohlížeči načítají zabalené rozšíření v izolovaném profilu Chromia a kontrolují cookie překryvy, posouvání, běžné dialogy a výjimky pro weby. README upozorňuje, že skrytí lišty neznamená odmítnutí souhlasu.
     as_of: listopad 2026
   group: extensions
   kind: Blocks ads, trackers, third-party cookies and cookie banners
+  summary: Block ads and trackers and hide cookie banners in Chrome. Hiding a banner does not register a refusal of consent.
   stack: [JavaScript, MV3, AdGuard rules]
   problem: Ads, trackers, third-party cookies and cookie banners clutter browsing, and blocking them should not need telemetry or an account.
   approach: The AdGuard MV3 engine filters requests and hides page elements with a strict preset on by default, including Czech and Slovak lists, plus pinned Brave list additions. The extension asks Chrome to block third-party cookies and disable Related Website Sets, and a structural fallback hides fixed consent containers by layout rather than page language, without ever clicking Accept.
@@ -776,12 +860,14 @@
 - name: YouTube skipper
   cs:
     kind: Přeskakování úseků nahlášených komunitou SponsorBlock
+    summary: Podle značek komunity SponsorBlock přeskočíte vybrané části videa. Pro každou kategorii si můžete nastavit automatické nebo ruční přeskočení.
     problem: Přeskakovat sponzorované úseky a další části videí na YouTube nahlášené komunitou, aniž by rozšíření potřebovalo přístup ke všem webům.
     approach: Dotazy na SponsorBlock posílají jen první čtyři znaky hashe SHA-256 z ID videa a rozšíření si z vrácené skupiny vybere přesné video. Každou kategorii lze přeskočit automaticky, zobrazit pro ni tlačítko nebo ji ignorovat. Ve výchozím stavu se automaticky přeskakují sponzorované úseky a vlastní propagace a značky na časové ose jsou volitelné.
     result: Funguje na YouTube, YouTube Music a mobilní verzi YouTube s přístupem jen k těmto stránkám a k API SponsorBlock. Odpovědi zůstávají v paměti deset minut a dotazy nad limit nechají přehrávání běžet bez přeskakování.
     as_of: listopad 2026
   group: extensions
   kind: Skips SponsorBlock community-reported segments
+  summary: Use SponsorBlock community markers to skip sections of YouTube videos. Choose automatic skipping, a button or no action for each category.
   stack: [JavaScript, MV3]
   problem: Skip sponsor segments and other community-reported parts of YouTube videos without giving an extension access to every website.
   approach: SponsorBlock lookups send only the first four characters of the video ID's SHA-256 hash, and the extension picks the exact video from the returned group. Each category can skip automatically, show a skip button or be ignored; Sponsor and Self promotion skip by default, and timeline markers are optional.
@@ -793,12 +879,14 @@
 - name: Songsterr auto continue
   cs:
     kind: Pokračování přehrávání s pauzami
+    summary: Když Songsterr přeruší přehrávání, rozšíření automaticky zvolí pokračování se synchronizačními pauzami.
     problem: Bezplatné přehrávání Original Audio na Songsterru přeruší výzva, na kterou je pokaždé potřeba kliknout, aby přehrávání pokračovalo s pauzami při synchronizaci.
     approach: Jeden content script hlídá viditelný dialog s přerušením a aktivuje jen akci s přesným textem „continue with sync pauses“. Opakuje ji každých 50 ms, dokud výzva skutečně nezmizí, protože web kliknutí přijímá zhruba až po 450 ms. Rozpoznává vlastní ovládací prvky dialogu, ne generované názvy tříd ani text nadpisu, které se na živém webu už změnily.
     result: Verze 0.1.10 běží jen na songsterr.com bez dalších oprávnění, nastavení, síťových požadavků a analytiky. Nikdy neklikne na Upgrade ani Use Synth a pauzy při synchronizaci zachovává. Testy načítají skutečné rozšíření v Chromiu nad kódem výzvy zachyceným z živého webu.
     as_of: listopad 2026
   group: extensions
   kind: Resume playback with sync pauses
+  summary: Resume playback when Songsterr displays its interruption prompt. The extension selects the option that keeps sync pauses.
   stack: [JavaScript, MV3, Playwright]
   problem: Free Original Audio playback on Songsterr stops at a prompt that has to be clicked each time to continue with sync pauses.
   approach: One content script watches for a visible interruption dialog and activates only the action whose exact text is "continue with sync pauses", repeating every 50 ms until the prompt is really gone, because the site starts accepting the click only after about 450 ms. It matches the dialog's own controls rather than generated class names or headline text, which the live site has already changed.
@@ -810,12 +898,14 @@
 - name: Tab copy
   cs:
     kind: Kopírování URL vybraných karet v jejich pořadí
+    summary: Zkopírujte adresy vybraných karet v jejich pořadí nebo vložte seznam odkazů a otevřete je v novém okně Chromu či Edge.
     problem: Zkopírovat URL vybraných karet prohlížeče ve skutečném pořadí a seznam odkazů zase otevřít jako karty.
     approach: V okně rozšíření se karty vybírají kliknutím nebo s klávesou Shift a tlačítko COPY zapíše jednu URL na řádek v pořadí karet. Vložení čte schránku až po kliknutí, vybere odkazy HTTP(S) z textu, Markdownu, HTML, JSON nebo CSV a otevře je ve stejném pořadí v novém okně.
     result: Funguje v prohlížečích založených na Chromiu s podporou Manifest V3, včetně Chrome a Edge, bez analytiky, ukládání dat, backendu a běhových závislostí. Jedno vložení otevře nejvýše 100 odkazů a odkazy s jinými protokoly ignoruje.
     as_of: listopad 2026
   group: extensions
   kind: Copies the URLs of selected tabs in order
+  summary: Copy selected tab URLs in order or paste a list of links to open them in a new Chrome or Edge window.
   stack: [JavaScript, MV3]
   problem: Copy the URLs of chosen browser tabs in their real order, and reopen a list of links as tabs.
   approach: In the popup, a click or Shift-click selects tabs and COPY writes one URL per line in tab order. Pasting reads the clipboard only after a click, extracts HTTP(S) links from text, Markdown, HTML, JSON or CSV and opens them in order in a new window.
@@ -827,12 +917,14 @@
 - name: Unit calculator
   cs:
     kind: Převody vzdálenosti na čas, teploty a hmotnosti
+    summary: Spočítejte dobu cesty ze vzdálenosti a průměrné rychlosti nebo převeďte jednotky teploty a hmotnosti přímo v prohlížeči.
     problem: Rychlé běžné převody v telefonu, například jak dlouho trvá urazit vzdálenost při dané průměrné rychlosti.
     approach: Responzivní webová stránka se třemi převodníky pro vzdálenost a průměrnou rychlost na čas, teplotu ve stupních Celsia, Fahrenheita a v kelvinech a hmotnost v kilogramech, gramech a librách.
     result: Běží v prohlížeči na GitHub Pages a je navržená pro použití na mobilu.
     as_of: listopad 2026
   group: earlier
   kind: Distance-to-time, temperature and weight conversions
+  summary: Calculate travel time from distance and average speed, or convert temperatures and weights in a mobile browser.
   stack: [HTML, JavaScript]
   problem: Quick everyday conversions on a phone, such as how long a distance takes at a given average speed.
   approach: A responsive web page with three converters for distance and average speed to time, temperature in Celsius, Fahrenheit and Kelvin, and weight in kilograms, grams and pounds.
@@ -845,12 +937,14 @@
 - name: Buffon's needle
   cs:
     kind: Monte Carlo simulace Buffonovy jehly
+    summary: Porovnejte teoretickou pravděpodobnost protnutí čáry s výsledky simulace Buffonovy jehly. Stejnou sérii hodů si můžete zopakovat.
     problem: Zviditelnit úlohu Buffonovy jehly porovnáním teoretické pravděpodobnosti protnutí se simulací.
     approach: Statická stránka spočítá teoretickou pravděpodobnost protnutí a spustí animovanou simulaci Monte Carlo s generátorem náhodných čísel řízeným seedem, takže běhy lze přesně zopakovat. Hody se kreslí na canvas a výsledky se průběžně vykreslují do grafů v Chart.js.
     result: Běží na GitHub Pages bez backendu a nástrojů pro sestavení, česky i anglicky, na počítači i na mobilu.
     as_of: listopad 2026
   group: earlier
   kind: Monte Carlo simulation of Buffon's needle
+  summary: Compare the theoretical probability of a needle crossing a line with a Monte Carlo simulation. Replay the same sequence of throws.
   stack: [JavaScript, Chart.js]
   problem: Make Buffon's needle problem visible by setting its theoretical crossing probability beside a simulation.
   approach: A static page computes the theoretical intersection probability and runs an animated Monte Carlo simulation with a seeded random generator, so runs can be repeated exactly. Throws are drawn on a canvas and the results plotted live with Chart.js.
@@ -863,12 +957,14 @@
 - name: QR code generator
   cs:
     kind: Statický generátor QR kódů
+    summary: Upravte barvy a tvar QR kódu, přidejte logo a stáhněte výsledek jako vektorové SVG nebo PNG o rozměrech 2048 × 2048 pixelů.
     problem: Rychle vytvořit QR kód pro libovolný text nebo URL a stáhnout ho.
     approach: Statická stránka postavená na knihovně qr-code-styling nastaví barvu teček, rohů a pozadí, styl teček a rohů a volitelné logo a zobrazí náhled.
     result: Kód stáhne jako PNG 2048 × 2048 nebo jako vektorový soubor SVG.
     as_of: listopad 2026
   group: earlier
   kind: Static QR code generator
+  summary: Customise a QR code’s colours and shapes, add a logo and download the result as an SVG or a 2048 × 2048 PNG.
   stack: [JavaScript]
   problem: Create a QR code for any text or URL and download it quickly.
   approach: A static page built on the qr-code-styling library sets dot, corner and background colors, dot and corner styles and an optional logo, then shows a preview.
@@ -881,12 +977,14 @@
 - name: Wheel
   cs:
     kind: Rozhodovací kolo štěstí
+    summary: Jednoduché kolo štěstí v HTML a JavaScriptu vybere po roztočení jednu z možností přímo v prohlížeči.
     problem: Vybrat jednu možnost z mnoha, když je těžké se rozhodnout.
     approach: Webová stránka s kolem štěstí v HTML a JavaScriptu, které se zastaví na jedné z možností.
     result: Běží v prohlížeči na GitHub Pages.
     as_of: listopad 2026
   group: earlier
   kind: Spin-the-wheel decision helper
+  summary: Spin a wheel in the browser to pick one of the options. Explore the simple HTML and JavaScript implementation.
   stack: [HTML, JavaScript]
   problem: Pick one option out of many when deciding is hard.
   approach: A spin-the-wheel web page built with HTML and JavaScript that stops on one of the options.
