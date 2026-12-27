@@ -167,7 +167,7 @@
 - name: Project-Guard
   cs:
     kind: Audit projektů na GitHubu
-    summary: Zkontrolujte úkoly, pull requesty a větve na GitHubu podle vlastních pravidel. Nálezy můžete číst i přes místní API.
+    summary: Zkontrolujte úkoly, pull requesty a větve na GitHubu podle vlastních pravidel. Nálezy u úkolů a pull requestů zpřístupňuje i místní API.
     problem: „Kterým položkám chybí pole nebo odkazy, které náš tým vyžaduje?“ napříč issues, pull requesty a nástěnkami GitHub Projects V2.
     approach: Lokální aplikace ve Streamlitu kontroluje issues, pull requesty a větve podle nastavených pravidel. Lokální HTTP API poskytuje nálezy pro issues a pull requesty. Volitelný LLM asistent s voláním nástrojů vysvětluje nedostatky a připravuje hodnoty polí, které uživatel před použitím zkontroluje.
     result: Běží na vašem počítači. Projektová data posílá pouze GitHub API a zvolenému LLM endpointu, kterým může být lokální Ollama. Exportuje samostatnou offline HTML zprávu. CI vynucuje Pyright strict, Ruff a pytest. Project board nyní tyto kontroly implementuje znovu v TypeScriptu.
@@ -186,14 +186,14 @@
 - name: GitHub issues and PR export
   cs:
     kind: Archiv komentářů a obrázků v Markdownu
-    summary: Skripty přes GitHub CLI uloží diskuse a komentáře k revizím do Markdownu. Z uložených dat JSON můžete archiv znovu vytvořit offline.
+    summary: Přes GitHub CLI uložíte úkoly a pull requesty včetně komentářů do Markdownu. Z dat JSON můžete archiv znovu vytvořit offline.
     problem: Mít čitelnou offline kopii issues a pull requestů, včetně soukromých repozitářů, se všemi komentáři a vloženými obrázky.
     approach: Exportní skripty načítají issues, pull requesty, komentáře i komentáře z code review přes přihlášené GitHub CLI, ukládají surová data JSON pro offline přegenerování a pro každou položku zapíší jeden soubor Markdown s komentáři v původním pořadí. Obrázky z adres GitHub user-attachments, které přes API stáhnout nejde, stahuje krok v prohlížeči přes Playwright a odkazy vedou na lokální soubory.
     result: Opakované běhy vytvářejí stejný Markdown. Stahování obrázků přijímá jen veřejné cíle HTTP(S) s limity například 25 MiB na obrázek a 1 000 obrázků na repozitář v jednom běhu. Neúspěšné obrázky se zapíší pro pozdější opakovaný pokus.
     as_of: listopad 2026
   group: tools
   kind: Markdown archives with comments and images
-  summary: Export discussions and review comments to Markdown with GitHub CLI. Rebuild the archive offline from the saved JSON files.
+  summary: Export issues, pull requests and their comments to Markdown with GitHub CLI. Rebuild the archive offline from saved JSON files.
   stack: [Python, Playwright]
   problem: Keep a readable offline copy of issues and pull requests, including from private repositories, with every comment and embedded image.
   approach: Export scripts read issues, pull requests, comments and review comments through the authenticated GitHub CLI, keep the raw JSON for offline regeneration and write one Markdown file per item in the original comment order. Images on GitHub user-attachment URLs, which the API cannot download, are fetched by a Playwright browser step and linked as local files.
@@ -430,7 +430,7 @@
 - name: DownloadGithubDir
   cs:
     kind: Složka z GitHubu jako ZIP v prohlížeči
-    summary: Stáhněte jednu složku z GitHubu jako ZIP. Výběr souborů i vytvoření archivu proběhne přímo v prohlížeči.
+    summary: Stáhněte jednu složku z GitHubu jako ZIP. Prohlížeč načte všechny soubory ve složce a vytvoří z nich archiv.
     problem: Stáhnout jednu složku z repozitáře na GitHubu bez klonování celého repozitáře.
     approach: Stránka načte obsah složky přes GitHub Git Trees API, soubory stáhne paralelně a v prohlížeči je zabalí do ZIPu pomocí JSZip. Volitelná větev, tag nebo token umožní stáhnout konkrétní verzi, získat vyšší limity API nebo přistoupit k soukromým repozitářům. Token se posílá jen na adresy GitHub API a nikam se neukládá.
     result: Verze 1.0.1 běží jako statická stránka na GitHub Pages. Kvůli paměti prohlížeče končí na 4 000 souborech nebo 250 MiB a odmítne zkrácené stromy, složky se submoduly i nebezpečné názvy souborů, místo aby vytvořila neúplný ZIP.
@@ -601,7 +601,7 @@
     as_of: září 2026
   group: android
   kind: A forecast that names its sources
-  summary: Compare forecasts from several weather models, including ALADIN for Czech locations. See how the app combines results and tests temperature estimates.
+  summary: See how the app combines weather forecasts, including ALADIN for Czech locations. Read how a separate test compared temperature estimates.
   stack: [Kotlin, Jetpack Compose]
   featured: { order: 13, area: Android apps }
   problem: Weather models disagree and a single forecast hides it. Czech users also expect ČHMÚ data.
