@@ -34,19 +34,19 @@ const lines =
 </div>
 
 <script>
-  import { startMatrix } from '../scripts/matrix';
+  import { startBackdrop } from '../scripts/backdrop';
   import { onPage } from '../scripts/page';
   onPage(() => {
     const screen = document.querySelector<HTMLElement>('.intro-screen');
     const root = document.documentElement;
     if (screen && root.classList.contains('intro-active')) {
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      let stopMatrix = () => {};
+      let stopBackdrop = () => {};
       let ended = false;
       const finish = (immediate = false) => {
         if (ended) return;
         ended = true;
-        stopMatrix();
+        stopBackdrop();
         clearTimeout(expiry);
         document.removeEventListener('keydown', key);
         document.removeEventListener('visibilitychange', visibility);
@@ -72,7 +72,7 @@ const lines =
       if (performance.now() > 2000 || document.hidden) skip();
 
       const canvas = screen.querySelector('canvas');
-      if (canvas && !ended) stopMatrix = startMatrix(canvas, '#93a4ff');
+      if (canvas && !ended) stopBackdrop = startBackdrop(canvas);
       return skip;
     } else screen?.remove();
   });
@@ -105,11 +105,15 @@ const lines =
   .intro-screen.is-out {
     transform: translateY(-100%);
   }
+  :global([data-theme='matrix']) .intro-screen {
+    --terminal-accent: var(--matrix-accent);
+  }
   canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    color: var(--terminal-accent);
     opacity: 0.5;
     mask-image: radial-gradient(ellipse, transparent 12%, #000 85%);
   }

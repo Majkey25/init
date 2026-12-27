@@ -1,4 +1,4 @@
-import { startMatrix } from './matrix';
+import { startBackdrop } from './backdrop';
 import { onPage } from './page';
 
 // Visual text decodes independently of the accessible name and reserved label width.
@@ -97,11 +97,11 @@ onPage((signal) => {
     { signal },
   );
 
-  const matrix = document.querySelector<HTMLCanvasElement>('.matrix-field canvas');
-  let stopMatrix = () => {};
+  const backdrop = document.querySelector<HTMLCanvasElement>('.page-backdrop canvas');
+  let stopBackdrop = () => {};
   const start = () => {
     enter();
-    if (matrix) stopMatrix = startMatrix(matrix);
+    if (backdrop) stopBackdrop = startBackdrop(backdrop);
   };
   if (document.documentElement.classList.contains('intro-active'))
     document.addEventListener('init:intro-finished', start, { once: true, signal });
@@ -130,7 +130,7 @@ onPage((signal) => {
   return () => {
     for (const stop of stops) stop();
     for (const stop of headings.values()) stop();
-    stopMatrix();
+    stopBackdrop();
     hideGlow();
   };
 });
