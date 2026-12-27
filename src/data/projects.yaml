@@ -594,7 +594,7 @@
 - name: RainReel
   cs:
     kind: Předpověď, která uvádí své zdroje
-    summary: Předpověď na telefonu porovnává několik modelů počasí. Pro česká místa zahrnuje i ALADIN od ČHMÚ. Projekt popisuje také test teplot.
+    summary: Aplikace kombinuje předpovědi několika modelů počasí. V Česku zahrnuje i ALADIN od ČHMÚ. Projekt popisuje také test předpovědí teploty.
     problem: Modely počasí se rozcházejí a jediná předpověď to skrývá. Čeští uživatelé navíc očekávají data ČHMÚ.
     approach: Aplikace načítá několik rodin modelů a při alespoň třech hodnotách počítá robustní medián přímo v zařízení. Pro české lokality přidává ČHMÚ ALADIN, pozorovaný radar, mapy DWD ICON a pětiletý archiv NASA POWER. Detail uvádí, které modely přispěly.
     result: Při zpětném vyhodnocení teplot na 313 případech měl medián tří modelů nižší souhrnnou chybu než Open-Meteo Best Match. Zpráva zachovává neúspěchy na jednotlivých stanicích a aplikace netvrdí, že je přesnější než ostatní.
