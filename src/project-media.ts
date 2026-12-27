@@ -1,9 +1,8 @@
 import type { ImageMetadata } from 'astro';
-import type { SvgComponent } from 'astro/types';
 import type { Lang } from './i18n';
+import { slug } from './site';
 import littleAI from './assets/projects/little-ai.png';
 import horizons from './assets/projects/pixel-horizons.png';
-import horizonsLogo from './assets/projects/pixel-horizons-logo.svg';
 import lensvia from './assets/projects/lensvia.png';
 import analyzer from './assets/projects/music-analyzer.png';
 import bass from './assets/projects/bass-foundry.png';
@@ -18,12 +17,25 @@ import weather from './assets/projects/rainreel.png';
 import band from './assets/projects/wethegods.jpg';
 import glass from './assets/projects/skloservis-brod.jpg';
 
+// Keep icons cacheable even when the same URL is used in the assistant's project data.
+const icons = import.meta.glob<string>('./assets/project-icons/*.{svg,webp}', {
+  eager: true,
+  import: 'default',
+  query: '?url&no-inline',
+});
+
+export function projectIcon(name: string) {
+  const path = `./assets/project-icons/${slug(name)}`;
+  const icon = icons[`${path}.svg`] ?? icons[`${path}.webp`];
+  if (!icon) throw new Error(`Missing project icon for ${name} at ${path}.{svg,webp}`);
+  return icon;
+}
+
 // Existing public product images, shared by the work reel and their case studies.
 export const projectMedia: Record<
   string,
   | {
       image: ImageMetadata;
-      logo?: SvgComponent;
       alt: Record<Lang, string>;
       source: string;
     }
@@ -39,7 +51,6 @@ export const projectMedia: Record<
   },
   'Pixel Horizons': {
     image: horizons,
-    logo: horizonsLogo,
     alt: {
       en: 'Pixel Horizons themes for T3 Code. A windmill stands beside a stream in a moonlit meadow.',
       cs: 'Motivy Pixel Horizons pro T3 Code. Na louce osvětlené měsícem stojí u potoka větrný mlýn.',

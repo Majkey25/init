@@ -46,7 +46,7 @@ flowchart TD
     Build --> Check["Check sitemap coverage"]
 ```
 
-A project's page URL comes from its name. When renaming one, check incoming links as well as the new page. Compare [the project records](src/data/projects.yaml) with [the schema](src/content.config.ts) if the build fails.
+Add a square SVG or WebP to [project icons](src/assets/project-icons) using the project's URL slug, for example `little-ai.svg`. The build checks that every project has an icon. When renaming a project, rename its icon and check incoming links as well as the new page. Compare [the project records](src/data/projects.yaml) with [the schema](src/content.config.ts) if the build fails.
 
 ### Checking the output
 

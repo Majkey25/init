@@ -43,7 +43,11 @@ const story = [
     <p class="meta" data-enter style="--i: 0">
       <a href={href()}>~</a> / <a href={href('work/')}>{t.work.toLowerCase()}</a> / {pad(i + 1)}
     </p>
-    <h1 class="title" data-enter style="--i: 0">
+    <h1
+      class:list={['title', { 'title--compact': /\S{14}/.test(p.name) }]}
+      data-enter
+      style="--i: 0"
+    >
       <ProjectName name={p.name}>
         <GlitchText text={p.name} scramble />
       </ProjectName>
@@ -145,6 +149,14 @@ const story = [
 </Base>
 
 <style>
+  /* Keep long, unbroken names such as DownloadGithubDir beside their icon. */
+  @media (width < 32rem) {
+    .title--compact {
+      font-size: clamp(1.375rem, 7.5vw, 2.25rem);
+      font-stretch: 100%;
+    }
+  }
+
   .case__media {
     display: grid;
     gap: 0.5rem;
