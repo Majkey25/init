@@ -266,20 +266,28 @@ body {
   overflow-x: clip;
 }
 
-/* The intro's rain continues quietly behind the page. */
-.matrix-field {
+/* The background is independent of the cursor glow above it. */
+.page-backdrop {
   position: fixed;
   inset: 4rem 0 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
   color: var(--accent);
-  opacity: 0.11;
   contain: strict;
 }
 
-.matrix-field canvas {
+.page-backdrop canvas {
+  display: block;
   width: 100%;
+  height: 100%;
+}
+
+[data-theme='matrix'] .page-backdrop {
+  opacity: 0.11;
+}
+
+[data-theme='matrix'] .page-backdrop canvas {
   height: calc(100svh - 4rem);
 }
 
@@ -428,13 +436,13 @@ body {
   .work-reel > li {
     flex-basis: 91%;
   }
-  .matrix-field {
+  [data-theme='matrix'] .page-backdrop {
     opacity: 0.09;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .matrix-field,
+  [data-theme='matrix'] .page-backdrop,
   .spotlight {
     display: none;
   }

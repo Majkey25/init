@@ -18,11 +18,12 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 - **/work/&lt;project&gt;/**: one page per selected project, written as problem → approach →
   result (with measured numbers and known limits where I have them).
 - **[/work/](https://init-chat.majkeylab.workers.dev/work/)**: public projects, grouped.
-- Decorative motion is off under `prefers-reduced-motion`: a fullscreen Matrix boot sequence plays once per tab, headings decode on each page opening, content
+- Decorative motion is off under `prefers-reduced-motion`. A fullscreen boot sequence plays once per tab, headings decode on each page opening, content
   rises in, hovering a project quiets the others and splits its name for a moment, the assistant's panel
   slides in, answers stream behind a caret and their sources follow one by one, and the theme
-  switch opens as a circle from its button. Pointer hover briefly decodes visual action labels while their accessible names stay unchanged. The intro and page share capped canvas rain with randomly placed streams; background tabs pause it. A cursor glow follows fine pointers. A blue line tracks reading progress on every page, including with
+  switch opens as a circle from its button. Pointer hover briefly decodes visual action labels while their accessible names stay unchanged. Light and dark themes use accent dots that react to the pointer and stay still with reduced motion. Only Matrix uses falling characters. A cursor glow follows fine pointers. A blue line tracks reading progress on every page, including with
   reduced motion. Each page keeps its own brief content entrance.
+- Scrolling down releases the homepage name into draggable letters and marks. Matter.js loads on demand and stops stepping when the pieces settle. Returning to the top reassembles the name.
 - On desktop, an animated wireframe workbench fills the hero's assistant slot while AI is off.
   It is removed automatically when the assistant is enabled. The configured assistant has a
   bottom-right launcher on desktop and phones; phone navigation uses a native menu popover.

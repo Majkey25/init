@@ -213,10 +213,19 @@ const pages = [
 </Base>
 
 <script>
-  import { fallingName } from '../../scripts/falling-name';
   import { onPage } from '../../scripts/page';
 
-  onPage(fallingName);
+  onPage((signal) => {
+    const title = document.querySelector<HTMLElement>('.hero__identity [data-scramble]');
+    if (!title) return;
+    const load = async () => {
+      if (scrollY <= 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      window.removeEventListener('scroll', load);
+      const physics = await import('../../scripts/falling-name').catch(() => null);
+      if (!signal.aborted) physics?.fallingName(title, signal);
+    };
+    window.addEventListener('scroll', load, { passive: true, signal });
+  });
   // Same-URL clicks retain the old coordinate; only traversal or initial load restores it.
   let traversed = true;
   document.addEventListener('astro:before-swap', (event) => {
@@ -396,10 +405,49 @@ const pages = [
     padding-top: clamp(3rem, 9vw, 6.5rem);
   }
   .hero__identity {
+    position: relative;
+    z-index: 1;
     grid-column: 1/-1;
     display: flex;
     align-items: center;
     gap: clamp(1rem, 3vw, 2rem);
+  }
+  @media screen {
+    .hero__identity :global([data-scramble]:has(+ .name-parts:not([hidden]))) {
+      visibility: hidden;
+    }
+  }
+  .hero__identity :global(.name-parts) {
+    position: absolute;
+    inset: 0;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .hero__identity :global(.name-piece) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .hero__identity :global(.name-piece[data-held]) {
+    cursor: grabbing;
+    color: var(--accent);
+    z-index: 1;
+  }
+  .hero__identity :global(.name-piece::after) {
+    content: '';
+    position: absolute;
+    inset: clamp(-5px, 50% - 13px, 0px);
+  }
+  .hero__identity :global(.name-piece > span) {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
   }
   .hero__portrait {
     flex: none;
