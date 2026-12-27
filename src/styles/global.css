@@ -287,6 +287,10 @@ body {
   opacity: 0.11;
 }
 
+[data-theme='matrix'] .page-backdrop canvas {
+  height: calc(100svh - 4rem);
+}
+
 .spotlight {
   position: fixed;
   inset: 0 auto auto 0;
