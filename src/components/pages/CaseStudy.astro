@@ -34,7 +34,8 @@ const story = [
 <Base
   lang={lang}
   title={`${p.name} | ${p.kind}`}
-  description={`${p.name}: ${p.kind}. ${p.problem}`}
+  description={`${p.name}${p.formerly ? ` (${t.formerly} ${p.formerly})` : ''} · ${p.summary}`}
+  project={p}
   image={media?.image}
   imageAlt={media?.alt[lang]}
 >

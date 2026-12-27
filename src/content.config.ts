@@ -43,6 +43,7 @@ const projects = defineCollection({
     formerly: text.optional(),
     group: z.enum(['ai', 'audio', 'tools', 'web', 'android', 'extensions', 'earlier']),
     kind: text,
+    summary: text,
     stack: z.array(text).min(1),
     featured: z
       .strictObject({
@@ -58,6 +59,7 @@ const projects = defineCollection({
     as_of: text,
     cs: z.strictObject({
       kind: text,
+      summary: text,
       problem: text,
       approach: text,
       result: text,

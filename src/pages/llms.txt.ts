@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ site }) => {
       `- [Český web](${url('cs/')}): Czech profile, services and project descriptions.`,
       '## Project documentation',
       `- [Complete bilingual project text](${url('llms-full.txt')}): The same descriptions and source links as the HTML detail pages, without scripts or decoration.`,
-      ...projects.map((p) => `- [${p.name}](${url(`work/${slug(p.name)}/`)}): ${p.kind}.`),
+      ...projects.map((p) => `- [${p.name}](${url(`work/${slug(p.name)}/`)}): ${p.summary}`),
       '## Optional',
       '- [GitHub](https://github.com/Majkey25): Public source repositories and README files.',
       `- [Sitemap](${url('sitemap.xml')}): All canonical English and Czech HTML pages.`,

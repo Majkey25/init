@@ -21,6 +21,7 @@ interface Props {
   image?: ImageMetadata;
   imageAlt?: string;
   ogType?: 'website' | 'profile';
+  project?: { name: string; formerly?: string };
 }
 
 const {
@@ -34,6 +35,7 @@ const {
     ? 'Matěj Teplý: Tvořím užitečný software a pomáhám týmům pracovat s AI.'
     : 'Matěj Teplý: I build useful software and help teams work with AI.',
   ogType = 'website',
+  project,
 } = Astro.props;
 const t = ui[lang];
 const path = noindex ? '' : Astro.url.pathname.slice(href().length).replace(/^cs\//, '');
@@ -157,7 +159,13 @@ const structured = {
       description: pageDescription,
       inLanguage: lang,
       isPartOf: { '@id': url(href()) + '#website' },
-      about: { '@id': person['@id'] },
+      about: project
+        ? {
+            '@type': 'CreativeWork',
+            name: project.name,
+            ...(project.formerly && { alternateName: project.formerly }),
+          }
+        : { '@id': person['@id'] },
       ...(ogType === 'profile' ? { mainEntity: { '@id': person['@id'] } } : {}),
     },
   ],
