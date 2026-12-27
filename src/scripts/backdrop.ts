@@ -27,6 +27,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const page = canvas.parentElement?.classList.contains('page-backdrop');
   let origin = 0;
+  let offset = 0;
   let frame = 0;
   let release = 0;
   let last = 0;
@@ -62,7 +63,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
         const px = col + gap / 2 + (noise(key) - 0.5) * 7;
         const py = row + gap / 2 + (noise(key + 1) - 0.5) * 7;
         const dx = px - x,
-          dy = py - y;
+          dy = py - (y + offset);
         const distance = dx * dx + dy * dy;
         const weight =
           distance < (radius * 2.5) ** 2 ? strength * Math.exp(-distance / (radius * radius)) : 0;
@@ -81,12 +82,21 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     }
   };
 
+  const paintPointer = (oldX: number, oldY: number) => {
+    const pad = radius * 2.7;
+    paint(
+      Math.min(oldX, x) - pad,
+      Math.min(oldY, y + offset) - pad,
+      Math.max(oldX, x) + pad,
+      Math.max(oldY, y + offset) + pad,
+    );
+  };
   const tick = (now: number) => {
     frame = 0;
     const dt = last ? now - last : 16;
     const ease = 1 - Math.exp(-dt / (targetStrength ? 73 : 180));
     const oldX = x,
-      oldY = y;
+      oldY = y + offset;
     x += (targetX - x) * ease;
     y += (targetY - y) * ease;
     strength += (targetStrength - strength) * ease;
@@ -94,13 +104,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
       Math.abs(strength - targetStrength) > 0.005 ||
       Math.abs(targetX - x) + Math.abs(targetY - y) > 0.1;
     if (!moving) strength = targetStrength;
-    const pad = radius * 2.7;
-    paint(
-      Math.min(oldX, x) - pad,
-      Math.min(oldY, y) - pad,
-      Math.max(oldX, x) + pad,
-      Math.max(oldY, y) + pad,
-    );
+    paintPointer(oldX, oldY);
     last = moving ? now : 0;
     if (moving) frame = requestAnimationFrame(tick);
   };
@@ -112,7 +116,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
   const move = (event: PointerEvent) => {
     if (motion.matches || document.hidden || !width) return;
     targetX = event.clientX;
-    targetY = (page ? event.pageY : event.clientY) - top - origin;
+    targetY = event.clientY - top;
     if (!strength) {
       x = targetX;
       y = targetY;
@@ -127,17 +131,19 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     clearTimeout(release);
     frame = last = strength = targetStrength = 0;
   };
-  // The browser scrolls the canvas with the document. Rebase by whole rows
-  // only when the viewport crosses a buffer boundary, keeping the same dots.
+  // The canvas scrolls with the document. Keep the pointer in viewport
+  // coordinates and move the canvas by whole rows before either edge appears.
   const followPage = () => {
     if (!page || !width || !height || document.hidden) return;
     const stride = 10 * gap;
-    if (scrollY >= origin && scrollY <= origin + 2 * stride && origin % gap === 0) return;
-    const next = Math.max(0, Math.round(scrollY / stride) - 1) * stride;
-    if (next === origin) return;
-    y += origin - next;
-    targetY += origin - next;
-    origin = next;
+    const oldOffset = offset;
+    offset = scrollY - origin;
+    if ((!origin || offset >= 4 * gap) && offset <= 2 * stride && origin % gap === 0) {
+      if (strength && offset !== oldOffset) paintPointer(x, y + oldOffset);
+      return;
+    }
+    origin = Math.max(0, Math.round(scrollY / stride) - 1) * stride;
+    offset = scrollY - origin;
     canvas.style.translate = `0 ${origin}px`;
     return true;
   };
