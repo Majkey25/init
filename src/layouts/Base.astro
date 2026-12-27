@@ -262,8 +262,12 @@ const structured = {
         ) {
           sessionStorage.setItem('intro:v3', '1');
           document.documentElement.classList.add('intro-active');
-          // Release scrolling even if the module cannot load.
-          setTimeout(() => document.documentElement.classList.remove('intro-active'), 2100);
+          // Release scrolling and start waiting animations even if the intro module fails.
+          setTimeout(() => {
+            if (!document.documentElement.classList.contains('intro-active')) return;
+            document.documentElement.classList.remove('intro-active');
+            document.dispatchEvent(new Event('init:intro-finished'));
+          }, 2100);
         }
       } catch {
         // Unavailable storage skips the intro, so it never repeats on every reload.
