@@ -20,11 +20,15 @@ export function surface(
   let visible = true;
   function paint(now: number) {
     frame = 0;
-    if (!ctx || !width || !height || !visible || document.hidden || signal.aborted) return;
+    if (!ctx || !width || !height || !visible || document.hidden || signal.aborted) {
+      previous = 0;
+      return;
+    }
     const elapsed = previous ? Math.max(0, now - previous) : 16;
-    previous = now;
     ctx.clearRect(0, 0, width, height);
-    if (draw(ctx, width, height, elapsed, motion.matches) && !motion.matches) wake();
+    const moving = draw(ctx, width, height, elapsed, motion.matches) && !motion.matches;
+    previous = moving ? now : 0;
+    if (moving) wake();
   }
   function wake() {
     if (!frame && visible && !document.hidden && !signal.aborted)

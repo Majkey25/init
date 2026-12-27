@@ -116,10 +116,11 @@ function scrub(signal: AbortSignal) {
   const read = () => {
     if (!showcase.classList.contains('is-pinned'))
       return { position: reel.scrollLeft, travel: reel.scrollWidth - reel.clientWidth };
-    // While pinned, the sticky offset of the stage equals the horizontal travel.
+    // Keep a signed offset so seeking also works before the stage reaches its sticky top.
     const padding = parseFloat(getComputedStyle(showcase).paddingTop);
     return {
-      position: stage.getBoundingClientRect().top - showcase.getBoundingClientRect().top - padding,
+      position:
+        parseFloat(getComputedStyle(stage).top) - showcase.getBoundingClientRect().top - padding,
       travel: showcase.offsetHeight - stage.offsetHeight - padding,
     };
   };
