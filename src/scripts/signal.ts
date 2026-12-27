@@ -2,6 +2,87 @@ const tau = 2 * Math.PI;
 const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+// Keep the last painted edge for the name, which loads only after scrolling.
+const edges = new WeakMap<HTMLCanvasElement, Float32Array>();
+export function watchSignalEdge(canvas: HTMLCanvasElement, update: (edge: Float32Array) => void) {
+  const sync = () => {
+    const edge = edges.get(canvas);
+    if (edge) update(edge);
+  };
+  sync();
+  canvas.addEventListener('signal-edge', sync);
+  return () => canvas.removeEventListener('signal-edge', sync);
+}
+
+type Blend = [number, number, number];
+
+export function traceSignal(
+  ctx: Pick<
+    CanvasRenderingContext2D,
+    'beginPath' | 'lineTo' | 'stroke' | 'lineWidth' | 'globalAlpha'
+  >,
+  width: number,
+  height: number,
+  edge: Float32Array,
+  bends: Float32Array,
+  {
+    weights,
+    start,
+    kick,
+    pressure,
+    pointer,
+  }: {
+    weights: Blend;
+    start: number;
+    kick: number;
+    pressure: number;
+    pointer: number;
+  },
+) {
+  const [strings, pulse, echo] = weights;
+  const rows = width < 600 ? 48 : 76;
+  const cols = edge.length - 1;
+  const burst = kick * 0.28;
+  const phase = 2.4 * start + burst;
+  // Reserve room for the largest possible wave in the current blend.
+  // Ease only the pointer displacement near the boundary, never clip a strand.
+  const amplitude = 0.385 * (1 - start) * (1 - 0.18 * Math.abs(pressure) - 0.1 * kick);
+  const room = 0.48 - amplitude * (1.1 * strings + 1.16 * pulse + 1.01 * echo);
+  edge.fill(height);
+  for (let i = 0; i <= cols; i++) {
+    const distance = i / cols - pointer;
+    const pull = 0.52 * pressure * Math.exp(-distance * distance * 55);
+    const ripple =
+      burst * Math.sin(Math.abs(distance) * 23 + kick * 7) * Math.exp(-distance * distance * 5);
+    bends[i] = room * Math.tanh((0.385 * (pull + ripple)) / room);
+  }
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows;
+    const offset = (t - 0.5) * 2;
+    ctx.globalAlpha = j % 12 === 0 ? 0.98 : 0.43 + 0.24 * Math.cos(offset * 4);
+    ctx.lineWidth = j % 12 === 0 ? 1.3 : 0.86;
+    ctx.beginPath();
+    for (let i = 0; i <= cols; i++) {
+      const u = i / cols;
+      const s = u * tau;
+      const harmonic =
+        Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
+        Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
+        0.21 * offset;
+      const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
+      const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
+      const reflection =
+        0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
+        0.28 * Math.cos(4 * s + offset + phase);
+      const wave = strings * harmonic + pulse * beat + echo * reflection;
+      const y = height * (0.5 + amplitude * wave + bends[i]!);
+      edge[i] = Math.min(edge[i]!, y);
+      ctx.lineTo(width * u, y);
+    }
+    ctx.stroke();
+  }
+}
+
 export function startSignal(art: HTMLElement, owner: AbortSignal) {
   const canvas = art.querySelector('canvas')!;
   const ctx = canvas.getContext('2d');
@@ -14,6 +95,8 @@ export function startSignal(art: HTMLElement, owner: AbortSignal) {
   let previous = 0;
   let width = 0;
   let height = 0;
+  let edge = new Float32Array(0);
+  let bends = new Float32Array(0);
   let visible = false;
   let pointer = 0.5,
     lift = 0,
@@ -21,7 +104,7 @@ export function startSignal(art: HTMLElement, owner: AbortSignal) {
     kick = 0;
   let time = 0,
     mode = 0;
-  const weights: [number, number, number] = [1, 0, 0];
+  const weights: Blend = [1, 0, 0];
   function paint(now: number) {
     frame = 0;
     if (!ctx || !width || !height || !visible || document.hidden || owner.aborted) {
@@ -47,42 +130,9 @@ export function startSignal(art: HTMLElement, owner: AbortSignal) {
     for (let i = 0; i < weights.length; i++) weights[i] = mix(weights[i]!, +(mode === i), ease);
     pressure = reduced ? 0 : mix(pressure, lift, ease);
     kick = reduced ? 0 : kick * Math.exp(-dt / 280);
-    const [strings, pulse, echo] = weights;
-    const rows = width < 600 ? 48 : 76;
-    const cols = Math.round(clamp(width / 5, 105, 390));
-    const burst = kick * 0.28;
-    const phase = 2.4 * start + burst;
-    // A ribbon formed by offset strings. The pointer bends a small area.
-    for (let j = 0; j <= rows; j++) {
-      const t = j / rows;
-      const offset = (t - 0.5) * 2;
-      ctx.globalAlpha = j % 12 === 0 ? 0.98 : 0.43 + 0.24 * Math.cos(offset * 4);
-      ctx.lineWidth = j % 12 === 0 ? 1.3 : 0.86;
-      ctx.beginPath();
-      for (let i = 0; i <= cols; i++) {
-        const u = i / cols;
-        const s = u * tau;
-        const distance = u - pointer;
-        const pull = 0.52 * pressure * Math.exp(-distance * distance * 55);
-        const ripple =
-          burst * Math.sin(Math.abs(distance) * 23 + kick * 7) * Math.exp(-distance * distance * 5);
-        const harmonic =
-          Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
-          Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
-          0.21 * offset;
-        const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
-        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
-        const reflection =
-          0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
-          0.28 * Math.cos(4 * s + offset + phase);
-        const wave = strings * harmonic + pulse * beat + echo * reflection;
-        const y =
-          height *
-          (0.5 + 0.385 * (wave * (1 - start) * (1 - 0.18 * Math.abs(pressure)) + pull + ripple));
-        ctx.lineTo(width * u, y);
-      }
-      ctx.stroke();
-    }
+    traceSignal(ctx, width, height, edge, bends, { weights, start, kick, pressure, pointer });
+    edges.set(canvas, edge);
+    canvas.dispatchEvent(new Event('signal-edge'));
     const moving =
       time < 1800 ||
       Math.abs(pressure - lift) > 0.002 ||
@@ -102,6 +152,9 @@ export function startSignal(art: HTMLElement, owner: AbortSignal) {
     if (!entry) return;
     width = entry.contentRect.width;
     height = entry.contentRect.height;
+    const samples = Math.round(clamp(width / 5, 105, 390)) + 1;
+    edge = new Float32Array(samples);
+    bends = new Float32Array(samples);
     const ratio = Math.min(devicePixelRatio, 2, 2560 / Math.max(1, width));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);

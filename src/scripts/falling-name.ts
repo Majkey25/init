@@ -1,16 +1,19 @@
 import Matter from 'matter-js';
+import { watchSignalEdge } from './signal';
 
 const { Bodies, Body, Composite, Engine, Sleeping } = Matter;
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const step = 1000 / 120;
 
-function createScene(title: HTMLElement, name: string) {
+function createScene(title: HTMLElement, name: string, canvas: HTMLCanvasElement) {
   // Document coordinates keep the play area attached to the hero while scrolling.
   const box = title.getBoundingClientRect();
   const top = box.top + scrollY;
   const em = parseFloat(getComputedStyle(title).fontSize);
   const width = document.body.clientWidth;
-  let floor = document.querySelector('.signal')!.getBoundingClientRect().top + scrollY;
+  const ribbon = canvas.getBoundingClientRect();
+  const waveTop = ribbon.top + scrollY;
+  let floor = waveTop + ribbon.height;
   const ceiling = document.querySelector('.header')!.getBoundingClientRect().height;
   const engine = Engine.create({ enableSleeping: true, gravity: { x: 0, y: 1.95, scale: 0.001 } });
   const wall = (x: number, y: number, w: number, h: number, radius = 0) =>
@@ -42,15 +45,7 @@ function createScene(title: HTMLElement, name: string) {
       if (rect.left < em && width - rect.right < em) floor = rect.top + scrollY;
       else {
         const right = width - rect.right < em ? width : rect.right;
-        const bottom = floor - (rect.bottom + scrollY) < em ? floor : rect.bottom + scrollY;
-        const panelTop = rect.top + scrollY;
-        const card = wall(
-          (rect.left + right) / 2,
-          (panelTop + bottom) / 2,
-          right - rect.left,
-          bottom - panelTop,
-          20,
-        );
+        const card = wall((rect.left + right) / 2, y, right - rect.left, rect.height, 20);
         scenery.push(card);
         panel = card.bounds;
       }
@@ -59,7 +54,14 @@ function createScene(title: HTMLElement, name: string) {
     }
   }
   const margin = em * 0.1;
+  // The full-width mobile panel already stops the pieces above the wave.
+  const count = floor > waveTop ? Math.ceil(width / 18) : 0;
+  const pitch = width / Math.max(1, count);
+  const surface = Array.from({ length: count }, (_, i) =>
+    wall((i + 0.5) * pitch, waveTop + 50, 2 * pitch, 100),
+  );
   scenery.push(
+    ...surface,
     wall(margin - 50, floor / 2, 100, floor),
     wall(width - margin + 50, floor / 2, 100, floor),
     wall(width / 2, floor + 50, width, 100),
@@ -123,7 +125,17 @@ function createScene(title: HTMLElement, name: string) {
 
   type Piece = (typeof pieces)[number];
   let held:
-    | { piece: Piece; id: number; dx: number; dy: number; time: number; vx: number; vy: number }
+    | {
+        piece: Piece;
+        id: number;
+        dx: number;
+        dy: number;
+        x: number;
+        y: number;
+        time: number;
+        vx: number;
+        vy: number;
+      }
     | undefined;
   let returning = true;
   let frame = 0,
@@ -142,6 +154,7 @@ function createScene(title: HTMLElement, name: string) {
     frame = last = accumulated = 0;
   };
   const dispose = () => {
+    unwatch();
     pause();
     layer.remove();
     Engine.clear(engine);
@@ -172,6 +185,16 @@ function createScene(title: HTMLElement, name: string) {
       accumulated += dt;
       while (accumulated >= step) {
         Engine.update(engine, step);
+        // A fast mode change can sweep an entire segment past a tiny accent
+        // between physics steps. Keep the centre on the playable side.
+        for (const { body, w, h } of pieces) {
+          if (body.isStatic || body.position.y < waveTop) continue;
+          const x = body.position.x;
+          const y = heightAt(x);
+          if (body.position.y <= y) continue;
+          Body.setPosition(body, { x, y: y - Math.min(w, h) / 2 });
+          if (body.velocity.y > 0) Body.setVelocity(body, { x: body.velocity.x, y: 0 });
+        }
         accumulated -= step;
       }
     }
@@ -188,6 +211,67 @@ function createScene(title: HTMLElement, name: string) {
     for (const { body } of pieces) Sleeping.set(body, false);
     wake();
   };
+  let edge: Float32Array | undefined;
+  const heightAt = (x: number) => {
+    if (!edge) return Math.min(waveTop, floor);
+    const index = clamp((x / width) * (edge.length - 1), 0, edge.length - 1);
+    const i = Math.floor(index);
+    const y = edge[i]!;
+    return waveTop + y + ((edge[i + 1] ?? y) - y) * (index - i);
+  };
+  // A held body is static. Follow the moving surface even if the pointer stops.
+  const dragPosition = ({
+    piece: { body, w, h },
+    x: targetX,
+    y: targetY,
+  }: NonNullable<typeof held>) => {
+    const c = Math.abs(Math.cos(body.angle)),
+      s = Math.abs(Math.sin(body.angle));
+    const rx = (w * c + h * s) / 2,
+      ry = (h * c + w * s) / 2;
+    let x = clamp(targetX, margin + rx, width - margin - rx);
+    const limit = heightAt(x) - ry;
+    let y = clamp(targetY, ceiling + ry, limit);
+    if (
+      panel &&
+      x + rx > panel.min.x &&
+      x - rx < panel.max.x &&
+      y + ry > panel.min.y &&
+      y - ry < panel.max.y
+    ) {
+      // Pick the nearest accessible edge, including the underside of the form.
+      const side =
+        panel.max.x + 2 * rx + margin < width && x > (panel.min.x + panel.max.x) / 2
+          ? panel.max.x + rx
+          : panel.min.x - rx;
+      const vertical =
+        panel.max.y + ry <= limit && y > (panel.min.y + panel.max.y) / 2
+          ? panel.max.y + ry
+          : panel.min.y - ry;
+      if (Math.abs(side - x) < Math.abs(vertical - y)) x = side;
+      else y = vertical;
+    }
+    return { x, y };
+  };
+  const unwatch = count
+    ? watchSignalEdge(canvas, (samples) => {
+        edge = samples;
+        // Overlap short, sloped supports so even the dot of the j can roll across seams.
+        let left = heightAt(0);
+        surface.forEach((segment, i) => {
+          const right = heightAt((i + 1) * pitch);
+          const angle = Math.atan2(right - left, pitch);
+          Body.setAngle(segment, angle);
+          Body.setPosition(segment, {
+            x: (i + 0.5) * pitch - 50 * Math.sin(angle),
+            y: (left + right) / 2 + 50 * Math.cos(angle),
+          });
+          left = right;
+        });
+        if (held) Body.setPosition(held.piece.body, dragPosition(held));
+        if (!returning) wakePile();
+      })
+    : () => {};
   const drop = (e?: PointerEvent) => {
     if (!held || (e && e.pointerId !== held.id)) return;
     const { piece, id, dx, dy, time, vx, vy } = held;
@@ -204,7 +288,7 @@ function createScene(title: HTMLElement, name: string) {
     );
   };
   for (const piece of pieces) {
-    const { element, body, w, h } = piece;
+    const { element, body } = piece;
     element.onpointerdown = (e) => {
       if (held || returning || e.button !== 0) return;
       // The enlarged touch area of a neighbour can overlap a small accent.
@@ -216,6 +300,8 @@ function createScene(title: HTMLElement, name: string) {
       held = {
         piece: target,
         id: e.pointerId,
+        x: target.body.position.x,
+        y: target.body.position.y,
         dx: e.pageX - target.body.position.x,
         dy: e.pageY - target.body.position.y,
         time: e.timeStamp,
@@ -225,28 +311,9 @@ function createScene(title: HTMLElement, name: string) {
     };
     element.onpointermove = (e) => {
       if (!held || held.id !== e.pointerId) return;
-      const c = Math.abs(Math.cos(body.angle)),
-        s = Math.abs(Math.sin(body.angle));
-      const rx = (w * c + h * s) / 2,
-        ry = (h * c + w * s) / 2;
-      let x = clamp(e.pageX - held.dx, margin + rx, width - margin - rx);
-      let y = clamp(e.pageY - held.dy, ceiling + ry, floor - ry);
-      // A held body is static. Keep it out of the card so the solver cannot
-      // eject it through a wall when released near a corner.
-      if (
-        panel &&
-        x + rx > panel.min.x &&
-        x - rx < panel.max.x &&
-        y + ry > panel.min.y &&
-        y - ry < panel.max.y
-      ) {
-        const side =
-          panel.max.x + 2 * rx + margin < width && x > (panel.min.x + panel.max.x) / 2
-            ? panel.max.x + rx
-            : panel.min.x - rx;
-        if (Math.abs(side - x) < y + ry - panel.min.y) x = side;
-        else y = panel.min.y - ry;
-      }
+      held.x = e.pageX - held.dx;
+      held.y = e.pageY - held.dy;
+      const { x, y } = dragPosition(held);
       const scale = 1000 / 60 / Math.max(8, e.timeStamp - held.time);
       held.vx = clamp((x - body.position.x) * scale, -22, 22);
       held.vy = clamp((y - body.position.y) * scale, -22, 22);
@@ -282,9 +349,17 @@ function createScene(title: HTMLElement, name: string) {
   };
 }
 
-export function fallingName(title: HTMLElement, signal: AbortSignal) {
+export async function fallingName(title: HTMLElement, signal: AbortSignal) {
   const name = title.closest<HTMLElement>('[data-text]')?.dataset.text;
-  if (!name) return;
+  const canvas = document.querySelector<HTMLCanvasElement>('.signal canvas');
+  if (!name || !canvas) return;
+  // A first scroll can arrive during the delayed page entrance, 10px below
+  // the final position. Measure after that translation is gone.
+  const entrance = canvas
+    .parentElement!.getAnimations()
+    .find((a) => a instanceof CSSAnimation && a.animationName === 'page-enter');
+  if (entrance) await entrance.finished.catch(() => {});
+  if (signal.aborted) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: ReturnType<typeof createScene> | undefined;
   const clear = () => {
@@ -295,19 +370,23 @@ export function fallingName(title: HTMLElement, signal: AbortSignal) {
     if (motion.matches || document.hidden) return;
     if (scrollY <= 18) scene?.setReturning(true);
     else if (scrollY > 40) {
-      scene ??= createScene(title, name);
+      scene ??= createScene(title, name, canvas);
       scene.setReturning(false);
     }
   };
   const hero = title.closest('.hero')!;
   const resize = new ResizeObserver((entries) => {
     // At the maximum hero width only the outer walls and page margins move.
-    if (scene?.width === document.body.clientWidth && !entries.some((e) => e.target === hero))
+    if (
+      scene?.width === document.body.clientWidth &&
+      entries.every((e) => e.target === document.body)
+    )
       return;
     clear();
     scroll();
   });
   resize.observe(hero);
+  resize.observe(canvas);
   resize.observe(document.body);
   motion.addEventListener('change', () => (motion.matches ? clear() : scroll()), { signal });
   window.addEventListener('scroll', scroll, { passive: true, signal });
