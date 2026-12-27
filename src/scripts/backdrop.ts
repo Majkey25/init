@@ -25,6 +25,8 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
   const owner = new AbortController();
   const { signal } = owner;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const page = canvas.parentElement?.classList.contains('page-backdrop');
+  let origin = 0;
   let frame = 0;
   let release = 0;
   let last = 0;
@@ -56,7 +58,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
     for (let row = y0; row < y1; row += gap) {
       for (let col = x0; col < x1; col += gap) {
-        const key = row * 137 + col;
+        const key = (origin + row) * 137 + col;
         const px = col + gap / 2 + (noise(key) - 0.5) * 7;
         const py = row + gap / 2 + (noise(key + 1) - 0.5) * 7;
         const dx = px - x,
@@ -110,7 +112,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
   const move = (event: PointerEvent) => {
     if (motion.matches || document.hidden || !width) return;
     targetX = event.clientX;
-    targetY = event.clientY - top;
+    targetY = (page ? event.pageY : event.clientY) - top - origin;
     if (!strength) {
       x = targetX;
       y = targetY;
@@ -125,24 +127,48 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     clearTimeout(release);
     frame = last = strength = targetStrength = 0;
   };
+  // The browser scrolls the canvas with the document. Rebase by whole rows
+  // only when the viewport crosses a buffer boundary, keeping the same dots.
+  const followPage = () => {
+    if (!page || !width || !height || document.hidden) return;
+    const stride = 10 * gap;
+    if (scrollY >= origin && scrollY <= origin + 2 * stride && origin % gap === 0) return;
+    const next = Math.max(0, Math.round(scrollY / stride) - 1) * stride;
+    if (next === origin) return;
+    y += origin - next;
+    targetY += origin - next;
+    origin = next;
+    canvas.style.translate = `0 ${origin}px`;
+    return true;
+  };
   const reset = () => {
     cancel();
+    followPage();
     if (!document.hidden) paint(0, 0, width, height);
   };
   const sizing = new ResizeObserver(([entry]) => {
     if (!entry) return;
     ({ width, height } = entry.contentRect);
-    top = canvas.getBoundingClientRect().top;
+    if (!width || !height) return;
+    top = canvas.getBoundingClientRect().top + (page ? scrollY - origin : 0);
     gap = width < 460 ? 21 : 24;
     radius = width < 460 ? 67 : 88;
     const ratio = Math.min(devicePixelRatio, 2, 2560 / Math.max(1, width, height));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     ctx.fillStyle = color;
     reset();
   });
   sizing.observe(canvas);
+  if (page)
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (followPage()) paint(0, 0, width, height);
+      },
+      { passive: true, signal },
+    );
   window.addEventListener('pointermove', move, { passive: true, signal });
   window.addEventListener('pointerdown', move, { passive: true, signal });
   window.addEventListener('pointercancel', rest, { signal });
@@ -160,5 +186,6 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     owner.abort();
     sizing.disconnect();
     cancel();
+    canvas.style.removeProperty('translate');
   };
 }

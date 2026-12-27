@@ -21,7 +21,7 @@ Personal site of Matěj Teplý (Majkey), AI/ML engineer and backend developer:
 - Decorative motion is off under `prefers-reduced-motion`. A fullscreen boot sequence plays once per tab, headings decode on each page opening, content
   rises in, hovering a project quiets the others and splits its name for a moment, the assistant's panel
   slides in, answers stream behind a caret and their sources follow one by one, and the theme
-  switch opens as a circle from its button. Pointer hover briefly decodes visual action labels while their accessible names stay unchanged. Light and dark themes use accent dots that react to the pointer and stay still with reduced motion. Only Matrix uses falling characters. A cursor glow follows fine pointers. A blue line tracks reading progress on every page, including with
+  switch opens as a circle from its button. Pointer hover briefly decodes visual action labels while their accessible names stay unchanged. Light and dark themes use accent dots that scroll with the content. They also react to the pointer unless reduced motion is enabled. Only Matrix uses falling characters. A cursor glow follows fine pointers. A blue line tracks reading progress on every page, including with
   reduced motion. Each page keeps its own brief content entrance.
 - Scrolling down releases the homepage name into draggable letters and marks. Matter.js loads on demand and stops stepping when the pieces settle. Returning to the top reassembles the name.
 - On desktop, an animated wireframe workbench fills the hero's assistant slot while AI is off.
