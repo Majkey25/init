@@ -1,0 +1,174 @@
+const tau = 2 * Math.PI;
+const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export function startSignal(art: HTMLElement, owner: AbortSignal) {
+  const canvas = art.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    art.hidden = true;
+    return;
+  }
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  let previous = 0;
+  let width = 0;
+  let height = 0;
+  let visible = false;
+  let pointer = 0.5,
+    lift = 0,
+    pressure = 0,
+    kick = 0;
+  let time = 0,
+    mode = 0;
+  const weights: [number, number, number] = [1, 0, 0];
+  function paint(now: number) {
+    frame = 0;
+    if (!ctx || !width || !height || !visible || document.hidden || owner.aborted) {
+      previous = 0;
+      return;
+    }
+    const dt = previous ? Math.min(80, Math.max(0, now - previous)) : 16;
+    const reduced = motion.matches;
+    ctx.clearRect(0, 0, width, height);
+    const matrix = document.documentElement.dataset.theme === 'matrix';
+    const dark = document.documentElement.dataset.theme !== 'light';
+    const colors = matrix
+      ? ['#04774d', '#52ffc0', '#e3ffde', '#00d882', '#32ffc0']
+      : dark
+        ? ['#555aff', '#90dbff', '#e1eeff', '#7683ff', '#473aff']
+        : ['#3522ba', '#374eff', '#0096fe', '#5366ff', '#3920bf'];
+    const ink = ctx.createLinearGradient(0, 0, width, 0);
+    colors.forEach((color, i) => ink.addColorStop(i * 0.25, color));
+    ctx.strokeStyle = ink;
+    time = reduced ? 1800 : Math.min(time + dt, 1800);
+    const start = (1 - time / 1800) ** 3;
+    const ease = reduced ? 1 : 1 - Math.exp(-dt / 145);
+    for (let i = 0; i < weights.length; i++) weights[i] = mix(weights[i]!, +(mode === i), ease);
+    pressure = reduced ? 0 : mix(pressure, lift, ease);
+    kick = reduced ? 0 : kick * Math.exp(-dt / 280);
+    const [strings, pulse, echo] = weights;
+    const rows = width < 600 ? 48 : 76;
+    const cols = Math.round(clamp(width / 5, 105, 390));
+    const burst = kick * 0.28;
+    const phase = 2.4 * start + burst;
+    // A ribbon formed by offset strings. The pointer bends a small area.
+    for (let j = 0; j <= rows; j++) {
+      const t = j / rows;
+      const offset = (t - 0.5) * 2;
+      ctx.globalAlpha = j % 12 === 0 ? 0.98 : 0.43 + 0.24 * Math.cos(offset * 4);
+      ctx.lineWidth = j % 12 === 0 ? 1.3 : 0.86;
+      ctx.beginPath();
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols;
+        const s = u * tau;
+        const distance = u - pointer;
+        const pull = 0.52 * pressure * Math.exp(-distance * distance * 55);
+        const ripple =
+          burst * Math.sin(Math.abs(distance) * 23 + kick * 7) * Math.exp(-distance * distance * 5);
+        const harmonic =
+          Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
+          Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
+          0.21 * offset;
+        const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
+        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
+        const reflection =
+          0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
+          0.28 * Math.cos(4 * s + offset + phase);
+        const wave = strings * harmonic + pulse * beat + echo * reflection;
+        const y =
+          height *
+          (0.5 + 0.385 * (wave * (1 - start) * (1 - 0.18 * Math.abs(pressure)) + pull + ripple));
+        ctx.lineTo(width * u, y);
+      }
+      ctx.stroke();
+    }
+    const moving =
+      time < 1800 ||
+      Math.abs(pressure - lift) > 0.002 ||
+      kick > 0.003 ||
+      1 - weights[mode]! > 0.001;
+    previous = moving && !reduced ? now : 0;
+    if (moving && !reduced) wake();
+  }
+
+  function wake() {
+    if (!frame && visible && !document.hidden && !owner.aborted) {
+      frame = requestAnimationFrame(paint);
+    }
+  }
+
+  const size = new ResizeObserver(([entry]) => {
+    if (!entry) return;
+    width = entry.contentRect.width;
+    height = entry.contentRect.height;
+    const ratio = Math.min(devicePixelRatio, 2, 2560 / Math.max(1, width));
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    wake();
+  });
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = !!entry?.isIntersecting;
+    wake();
+  });
+  const theme = new MutationObserver(wake);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  size.observe(canvas);
+  visibility.observe(canvas);
+  motion.addEventListener('change', wake, { signal: owner });
+  document.addEventListener('visibilitychange', wake, { signal: owner });
+  owner.addEventListener(
+    'abort',
+    () => {
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      size.disconnect();
+      theme.disconnect();
+    },
+    { once: true },
+  );
+
+  const point = (e: PointerEvent) => {
+    if (motion.matches) return;
+    const rect = canvas.getBoundingClientRect();
+    pointer = clamp((e.clientX - rect.left) / rect.width);
+    lift = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+    wake();
+  };
+  canvas.addEventListener('pointermove', point, { signal: owner });
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (motion.matches) return;
+      point(e);
+      kick = 1;
+    },
+    { signal: owner },
+  );
+  for (const event of ['pointerleave', 'pointerup', 'pointercancel'])
+    canvas.addEventListener(
+      event,
+      () => {
+        if (!lift) return;
+        lift = 0;
+        wake();
+      },
+      { signal: owner },
+    );
+  const buttons = art.querySelectorAll('button');
+  buttons.forEach((button, index) =>
+    button.addEventListener(
+      'click',
+      () => {
+        mode = index;
+        pointer = 0.5;
+        lift = 0;
+        kick = motion.matches ? 0 : 1;
+        buttons.forEach((next, i) => next.setAttribute('aria-pressed', String(i === index)));
+        wake();
+      },
+      { signal: owner },
+    ),
+  );
+}

@@ -6,6 +6,7 @@ import GlitchText from '../GlitchText.astro';
 import ProjectName from '../ProjectName.astro';
 import Workbench from '../Workbench.astro';
 import CareerTimeline from '../CareerTimeline.astro';
+import Signal from '../Signal.astro';
 import Base from '../../layouts/Base.astro';
 import { getCases } from '../../cases';
 import { chat, starters } from '../../chat';
@@ -72,11 +73,6 @@ const pages = [
     <div class="hero__copy" data-enter style="--i:1">
       <p class="statement">
         {cs
-          ? 'Vyvíjím vyhledávání v dokumentech a učím týmy ověřovat odpovědi AI.'
-          : 'I build document search tools and teach teams how to check AI answers.'}
-      </p>
-      <p class="muted">
-        {cs
           ? 'AI/ML inženýr a technologický konzultant ze Zlína.'
           : 'Applied AI/ML engineer and technology consultant in Zlín.'}
       </p>
@@ -121,6 +117,7 @@ const pages = [
     )}
   </section>
 
+  <Signal lang={lang} />
   <CareerTimeline lang={lang} />
 
   <section id="work" class="section frame work-showcase" aria-labelledby="work-title">
