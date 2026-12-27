@@ -185,7 +185,7 @@ function createScene(title: HTMLElement, name: string) {
 
   // Moving or releasing a support must wake letters that settled during a long hold.
   const wakePile = () => {
-    for (const { body } of pieces) if (body.isSleeping) Sleeping.set(body, false);
+    for (const { body } of pieces) Sleeping.set(body, false);
     wake();
   };
   const drop = (e?: PointerEvent) => {
