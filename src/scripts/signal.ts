@@ -110,12 +110,13 @@ export function startSignal(art: HTMLElement, owner: AbortSignal) {
   });
   const visibility = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
+    art.toggleAttribute('data-visible', visible);
     wake();
   });
   const theme = new MutationObserver(wake);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   size.observe(canvas);
-  visibility.observe(canvas);
+  visibility.observe(art);
   motion.addEventListener('change', wake, { signal: owner });
   document.addEventListener('visibilitychange', wake, { signal: owner });
   owner.addEventListener(
