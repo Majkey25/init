@@ -1,4 +1,5 @@
 import Matter from 'matter-js';
+import { watchSignalEdge } from './signal';
 
 const { Bodies, Body, Composite, Engine, Sleeping } = Matter;
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -10,7 +11,10 @@ function createScene(title: HTMLElement, name: string) {
   const top = box.top + scrollY;
   const em = parseFloat(getComputedStyle(title).fontSize);
   const width = document.body.clientWidth;
-  let floor = document.querySelector('.signal')!.getBoundingClientRect().top + scrollY;
+  const canvas = document.querySelector<HTMLCanvasElement>('.signal canvas')!;
+  const ribbon = canvas.getBoundingClientRect();
+  const waveTop = ribbon.top + scrollY;
+  let floor = waveTop + ribbon.height;
   const ceiling = document.querySelector('.header')!.getBoundingClientRect().height;
   const engine = Engine.create({ enableSleeping: true, gravity: { x: 0, y: 1.95, scale: 0.001 } });
   const wall = (x: number, y: number, w: number, h: number, radius = 0) =>
@@ -59,7 +63,14 @@ function createScene(title: HTMLElement, name: string) {
     }
   }
   const margin = em * 0.1;
+  // The full-width mobile panel already stops the pieces above the wave.
+  const count = floor > waveTop ? Math.ceil(width / 18) : 0;
+  const pitch = width / Math.max(1, count);
+  const surface = Array.from({ length: count }, (_, i) =>
+    wall((i + 0.5) * pitch, waveTop + 50, 2 * pitch, 100),
+  );
   scenery.push(
+    ...surface,
     wall(margin - 50, floor / 2, 100, floor),
     wall(width - margin + 50, floor / 2, 100, floor),
     wall(width / 2, floor + 50, width, 100),
@@ -142,6 +153,7 @@ function createScene(title: HTMLElement, name: string) {
     frame = last = accumulated = 0;
   };
   const dispose = () => {
+    unwatch();
     pause();
     layer.remove();
     Engine.clear(engine);
@@ -172,6 +184,16 @@ function createScene(title: HTMLElement, name: string) {
       accumulated += dt;
       while (accumulated >= step) {
         Engine.update(engine, step);
+        // A fast mode change can sweep an entire segment past a tiny accent
+        // between physics steps. Keep the centre on the playable side.
+        for (const { body, w, h } of pieces) {
+          if (body.isStatic || body.position.y < waveTop) continue;
+          const x = body.position.x;
+          const y = heightAt(x);
+          if (body.position.y <= y) continue;
+          Body.setPosition(body, { x, y: y - Math.min(w, h) / 2 });
+          if (body.velocity.y > 0) Body.setVelocity(body, { x: body.velocity.x, y: 0 });
+        }
         accumulated -= step;
       }
     }
@@ -188,6 +210,32 @@ function createScene(title: HTMLElement, name: string) {
     for (const { body } of pieces) Sleeping.set(body, false);
     wake();
   };
+  let edge: Float32Array | undefined;
+  const heightAt = (x: number) => {
+    if (!edge) return Math.min(waveTop, floor);
+    const index = clamp((x / width) * (edge.length - 1), 0, edge.length - 1);
+    const i = Math.floor(index);
+    const y = edge[i]!;
+    return waveTop + y + ((edge[i + 1] ?? y) - y) * (index - i);
+  };
+  const unwatch = count
+    ? watchSignalEdge(canvas, (samples) => {
+        edge = samples;
+        // Overlap short, sloped supports so even the dot of the j can roll across seams.
+        let left = heightAt(0);
+        surface.forEach((segment, i) => {
+          const right = heightAt((i + 1) * pitch);
+          const angle = Math.atan2(right - left, pitch);
+          Body.setAngle(segment, angle);
+          Body.setPosition(segment, {
+            x: (i + 0.5) * pitch - 50 * Math.sin(angle),
+            y: (left + right) / 2 + 50 * Math.cos(angle),
+          });
+          left = right;
+        });
+        if (!returning) wakePile();
+      })
+    : () => {};
   const drop = (e?: PointerEvent) => {
     if (!held || (e && e.pointerId !== held.id)) return;
     const { piece, id, dx, dy, time, vx, vy } = held;
@@ -230,7 +278,7 @@ function createScene(title: HTMLElement, name: string) {
       const rx = (w * c + h * s) / 2,
         ry = (h * c + w * s) / 2;
       let x = clamp(e.pageX - held.dx, margin + rx, width - margin - rx);
-      let y = clamp(e.pageY - held.dy, ceiling + ry, floor - ry);
+      let y = clamp(e.pageY - held.dy, ceiling + ry, heightAt(x) - ry);
       // A held body is static. Keep it out of the card so the solver cannot
       // eject it through a wall when released near a corner.
       if (
@@ -302,12 +350,16 @@ export function fallingName(title: HTMLElement, signal: AbortSignal) {
   const hero = title.closest('.hero')!;
   const resize = new ResizeObserver((entries) => {
     // At the maximum hero width only the outer walls and page margins move.
-    if (scene?.width === document.body.clientWidth && !entries.some((e) => e.target === hero))
+    if (
+      scene?.width === document.body.clientWidth &&
+      entries.every((e) => e.target === document.body)
+    )
       return;
     clear();
     scroll();
   });
   resize.observe(hero);
+  resize.observe(document.querySelector('.signal canvas')!);
   resize.observe(document.body);
   motion.addEventListener('change', () => (motion.matches ? clear() : scroll()), { signal });
   window.addEventListener('scroll', scroll, { passive: true, signal });
