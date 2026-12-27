@@ -421,6 +421,7 @@ const pages = [
     position: absolute;
     inset: 0;
     white-space: nowrap;
+    -webkit-user-select: none;
     user-select: none;
     pointer-events: none;
   }
@@ -432,7 +433,7 @@ const pages = [
     pointer-events: auto;
     touch-action: none;
   }
-  .hero__identity :global(.name-piece:active) {
+  .hero__identity :global(.name-piece[data-held]) {
     cursor: grabbing;
     color: var(--accent);
     z-index: 1;

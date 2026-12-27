@@ -183,35 +183,41 @@ function createScene(title: HTMLElement, name: string) {
     if (!frame && !document.hidden && !layer.hidden) frame = requestAnimationFrame(tick);
   }
 
+  // Moving or releasing a support must wake letters that settled during a long hold.
+  const wakePile = () => {
+    for (const { body } of pieces) if (body.isSleeping) Sleeping.set(body, false);
+    wake();
+  };
   const drop = (e?: PointerEvent) => {
     if (!held || (e && e.pointerId !== held.id)) return;
     const { piece, id, dx, dy, time, vx, vy } = held;
     held = undefined;
+    delete piece.element.dataset.held;
     if (piece.element.hasPointerCapture(id)) piece.element.releasePointerCapture(id);
     Body.setStatic(piece.body, false);
-    Sleeping.set(piece.body, false);
+    wakePile();
     const throwIt = e?.type === 'pointerup' && e.timeStamp - time < 100;
     Body.setVelocity(piece.body, throwIt ? { x: vx, y: vy } : { x: 0, y: 0 });
     Body.setAngularVelocity(
       piece.body,
       throwIt ? clamp((dx * vy - dy * vx) / (em * em), -0.23, 0.23) : 0,
     );
-    wake();
   };
   for (const piece of pieces) {
     const { element, body, w, h } = piece;
     element.onpointerdown = (e) => {
       if (held || returning || e.button !== 0) return;
-      element.setPointerCapture(e.pointerId);
-      // Removing a support must wake the letters resting on it too.
-      for (const other of pieces) Sleeping.set(other.body, false);
-      Body.setStatic(body, true);
-      wake();
+      // The enlarged touch area of a neighbour can overlap a small accent.
+      const point = { x: e.pageX, y: e.pageY };
+      const target = pieces.find((p) => Matter.Vertices.contains(p.body.vertices, point)) ?? piece;
+      target.element.setPointerCapture(e.pointerId);
+      target.element.dataset.held = '';
+      Body.setStatic(target.body, true);
       held = {
-        piece,
+        piece: target,
         id: e.pointerId,
-        dx: e.pageX - body.position.x,
-        dy: e.pageY - body.position.y,
+        dx: e.pageX - target.body.position.x,
+        dy: e.pageY - target.body.position.y,
         time: e.timeStamp,
         vx: 0,
         vy: 0,
@@ -246,13 +252,14 @@ function createScene(title: HTMLElement, name: string) {
       held.vy = clamp((y - body.position.y) * scale, -22, 22);
       held.time = e.timeStamp;
       Body.setPosition(body, { x, y });
-      wake();
+      wakePile();
     };
     element.onpointerup = element.onpointercancel = element.onlostpointercapture = drop;
   }
   draw();
   return {
     dispose,
+    width,
     pause: () => {
       drop();
       pause();
@@ -292,11 +299,16 @@ export function fallingName(title: HTMLElement, signal: AbortSignal) {
       scene.setReturning(false);
     }
   };
-  const resize = new ResizeObserver(() => {
+  const hero = title.closest('.hero')!;
+  const resize = new ResizeObserver((entries) => {
+    // At the maximum hero width only the outer walls and page margins move.
+    if (scene?.width === document.body.clientWidth && !entries.some((e) => e.target === hero))
+      return;
     clear();
     scroll();
   });
-  resize.observe(title.closest('.hero')!);
+  resize.observe(hero);
+  resize.observe(document.body);
   motion.addEventListener('change', () => (motion.matches ? clear() : scroll()), { signal });
   window.addEventListener('scroll', scroll, { passive: true, signal });
   document.addEventListener(
