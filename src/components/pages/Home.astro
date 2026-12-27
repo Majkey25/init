@@ -71,10 +71,10 @@ const pages = [
       </h1>
     </div>
     <div class="hero__copy" data-enter style="--i:1">
-      <p class="statement">
-        {cs
-          ? 'AI/ML inženýr a technologický konzultant ze Zlína.'
-          : 'Applied AI/ML engineer and technology consultant in Zlín.'}
+      <p class="statement" lang="en">
+        <span>Full-Stack AI/ML Engineer</span>
+        <span>Software Developer</span>
+        <span>AI Product Manager</span>
       </p>
       <div class="hero__actions">
         <a class="action-link" href={href('work/')} data-glitch>
@@ -213,7 +213,10 @@ const pages = [
 </Base>
 
 <script>
+  import { fallingName } from '../../scripts/falling-name';
   import { onPage } from '../../scripts/page';
+
+  onPage(fallingName);
   // Same-URL clicks retain the old coordinate; only traversal or initial load restores it.
   let traversed = true;
   document.addEventListener('astro:before-swap', (event) => {
@@ -405,14 +408,44 @@ const pages = [
     aspect-ratio: 1;
     border-radius: 50%;
   }
+  @media (width < 22rem) {
+    .hero .name {
+      font-size: 9vw;
+    }
+  }
   .hero__copy {
     display: grid;
     align-content: start;
     gap: 1.25rem;
   }
   .hero .statement {
-    max-width: 26ch;
-    font-size: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em 1.1em;
+    overflow: clip;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.55vw, 1.375rem);
+    line-height: 1.35;
+  }
+  .statement span {
+    position: relative;
+  }
+  .statement span:first-child {
+    flex-basis: 100%;
+    color: var(--ink);
+    font-size: clamp(min(6.3vw, 1.35rem), 2.7vw, 2.4rem);
+    font-weight: 580;
+    line-height: 1.2;
+  }
+  /* The separator is clipped when a role starts a new line. */
+  .statement span + span::before {
+    content: '|';
+    content: '|' / '';
+    position: absolute;
+    right: 100%;
+    width: 1.1em;
+    text-align: center;
+    color: var(--accent);
   }
   .hero__actions {
     display: flex;
