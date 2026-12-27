@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import Arrow from './Arrow.astro';
 import type { Lang } from '../i18n';
 import { href, slug } from '../site';
-import { projectMedia } from '../project-media';
+import { projectIcon, projectMedia } from '../project-media';
 import { FILE_TYPES } from '../chat-file';
 
 interface Props {
@@ -30,6 +30,7 @@ const media = await Promise.all(
         const repository = data.links.find((link) => link.href.startsWith('https://github.com/'));
         return {
           name: data.name,
+          icon: projectIcon(data.name),
           alt: item.alt[lang],
           image: image.src,
           width: Number(image.attributes.width),
@@ -364,6 +365,7 @@ const runtime = cs
   };
   type ProjectImage = {
     name: string;
+    icon: string;
     alt: string;
     image: string;
     width: number;
@@ -1138,7 +1140,11 @@ const runtime = cs
             image.height = project.height;
             image.loading = 'lazy';
             const caption = document.createElement('figcaption');
-            caption.textContent = project.name;
+            caption.className = 'project-name';
+            const icon = document.createElement('img');
+            icon.src = project.icon;
+            icon.alt = '';
+            caption.append(icon, project.name);
             link.append(image);
             figure.append(link, caption);
             const cite = Array.from(body.querySelectorAll<HTMLAnchorElement>('a.chat__cite')).find(
@@ -1982,7 +1988,7 @@ const runtime = cs
     color: inherit;
     text-decoration: none;
   }
-  .msg__media img {
+  .msg__media a img {
     width: auto;
     max-width: 100%;
     height: auto;

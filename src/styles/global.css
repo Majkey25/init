@@ -707,6 +707,24 @@ a.row:focus-visible {
   gap: 0.1rem;
 }
 
+.project-name {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 0.25em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.project-name > img {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-top: calc((1lh - 1em) / 2);
+  object-fit: contain;
+  border-radius: 0.18em;
+}
+
 .row__name {
   width: fit-content;
   font-weight: 620;
