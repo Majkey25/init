@@ -37,8 +37,10 @@ function flight(
       y += (vy + gravity * dt * 0.5) * dt;
       vy += gravity * dt;
       angle += spin * dt;
-      const radius =
-        (Math.abs(Math.cos(angle)) * height + Math.abs(Math.sin(angle)) * width) * scale * 0.5;
+      const cos = Math.abs(Math.cos(angle));
+      const sin = Math.abs(Math.sin(angle));
+      const radius = (cos * height + sin * width) * scale * 0.5;
+      const side = (cos * width + sin * height) * scale * 0.5;
       // Only catch a falling piece on the lip of each successive element.
       while (next < ledges.length && y + radius >= ledges[next]!.top) {
         const edge = ledges[next++]!;
@@ -49,7 +51,6 @@ function flight(
         spin = -spin * 0.65 + vx * 0.012;
         hits++;
       }
-      const side = width * scale * 0.5;
       if (x < side || x > viewport - side) {
         x = Math.max(side, Math.min(viewport - side, x));
         vx *= -0.65;
@@ -71,7 +72,7 @@ function flight(
 }
 
 export function fallingName(signal: AbortSignal) {
-  const title = document.querySelector<HTMLElement>('#hero-title [data-scramble]');
+  const title = document.querySelector<HTMLElement>('.hero__identity [data-scramble]');
   const name = title?.closest<HTMLElement>('[data-text]')?.dataset.text;
   if (!title || !name || !title.animate) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
