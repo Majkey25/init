@@ -37,11 +37,16 @@ const MAX_HISTORY_CHARS = 2 * 1024 * 1024;
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function sourceUrl(value: unknown): string | null {
+function sourceUrl(value: unknown, canonicalUrls: Set<string>): string | null {
   if (typeof value !== 'string' || value.length > 2048) return null;
+  if (canonicalUrls.has(value)) return value;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    // Sources can be normalized, but links must already match their canonical spelling.
+    const href = url.href;
+    if (href === value) canonicalUrls.add(value);
+    return href;
   } catch {
     return null;
   }
@@ -59,6 +64,10 @@ export function projectImagePath(path: string): string {
 }
 
 export function chatSources(value: unknown): ChatSource[] {
+  return readSources(value, new Set());
+}
+
+function readSources(value: unknown, canonicalUrls: Set<string>): ChatSource[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 10).flatMap((source: unknown): ChatSource[] => {
     if (
@@ -68,13 +77,13 @@ export function chatSources(value: unknown): ChatSource[] {
       typeof source.title !== 'string'
     )
       return [];
-    const url = source.url === null ? null : sourceUrl(source.url);
+    const url = source.url === null ? null : sourceUrl(source.url, canonicalUrls);
     if (source.url !== null && url === null) return [];
     const links: string[] = [];
     if (source.links !== undefined) {
       if (!Array.isArray(source.links) || source.links.length > 10) return [];
       for (const link of source.links as unknown[]) {
-        if (typeof link !== 'string' || sourceUrl(link) !== link) return [];
+        if (typeof link !== 'string' || sourceUrl(link, canonicalUrls) !== link) return [];
         links.push(link);
       }
     }
@@ -110,7 +119,7 @@ export function chatFollowups(value: unknown): string[] {
   return new Set(normalized).size === questions.length ? questions : [];
 }
 
-function readTurns(value: unknown): ChatTurn[] | null {
+function readTurns(value: unknown, canonicalUrls: Set<string>): ChatTurn[] | null {
   if (!Array.isArray(value) || value.length > HISTORY_LIMIT) return null;
   const turns: ChatTurn[] = [];
   for (const turn of value as unknown[]) {
@@ -126,7 +135,7 @@ function readTurns(value: unknown): ChatTurn[] | null {
     turns.push({
       role: turn.role,
       content: turn.content,
-      sources: chatSources(turn.sources),
+      sources: readSources(turn.sources, canonicalUrls),
       ...(turn.role === 'user' && turn.imageExpired === true ? { imageExpired: true } : {}),
       ...(followups.length ? { followups } : {}),
     });
@@ -145,6 +154,7 @@ function decode(
   raw: string | null,
   savedOnly: boolean,
   now: number,
+  canonicalUrls = new Set<string>(),
 ): History & { legacy?: true; version?: 3 } {
   const empty: History = { activeId: null, threads: [] };
   if (!raw || raw.length > MAX_HISTORY_CHARS) return empty;
@@ -152,7 +162,7 @@ function decode(
     const value: unknown = JSON.parse(raw);
     if (!record(value)) return empty;
     if (value.version === 2 && current(value.updatedAt, now)) {
-      const turns = readTurns(value.turns);
+      const turns = readTurns(value.turns, canonicalUrls);
       if (!turns?.length) return empty;
       return {
         activeId: 'legacy',
@@ -192,7 +202,7 @@ function decode(
         (savedOnly && !thread.saved)
       )
         continue;
-      const turns = readTurns(thread.turns);
+      const turns = readTurns(thread.turns, canonicalUrls);
       if (turns)
         threads.push({
           id: thread.id,
@@ -273,7 +283,7 @@ export function readThreads(
 
 export type ThreadChange = 'refresh' | 'save' | 'unsave' | { turns: ChatTurn[] };
 
-function storedThread(thread: ChatThread) {
+function storedThread(thread: ChatThread, canonicalUrls: Set<string>) {
   return {
     id: thread.id,
     title: thread.title.slice(0, 120),
@@ -286,7 +296,7 @@ function storedThread(thread: ChatThread) {
         return {
           role,
           content: content.slice(0, role === 'user' ? 2000 : 6000),
-          ...(sources?.length ? { sources: chatSources(sources) } : {}),
+          ...(sources?.length ? { sources: readSources(sources, canonicalUrls) } : {}),
           ...(role === 'user' && (images?.length || files?.length || imageExpired)
             ? { imageExpired: true }
             : {}),
@@ -297,12 +307,12 @@ function storedThread(thread: ChatThread) {
 }
 
 // Two edits can share a millisecond. Compare the stored turns without attachment data.
-function matchesDevice(thread: ChatThread, copy: ChatThread) {
+function matchesDevice(thread: ChatThread, copy: ChatThread, canonicalUrls: Set<string>) {
   return (
     thread === copy ||
     (thread.updatedAt === copy.updatedAt &&
-      JSON.stringify(storedThread(copy)) ===
-        JSON.stringify(storedThread({ ...thread, saved: true })))
+      JSON.stringify(storedThread(copy, canonicalUrls)) ===
+        JSON.stringify(storedThread({ ...thread, saved: true }, canonicalUrls)))
   );
 }
 
@@ -314,11 +324,13 @@ export function updateThreads(
   change: ThreadChange,
   now = Date.now(),
 ) {
-  const local = decode(localRaw, true, now);
+  const canonicalUrls = new Set<string>();
+  const local = decode(localRaw, true, now, canonicalUrls);
   const saved = new Map(local.threads.map((thread) => [thread.id, thread]));
   const current = saved.get(active.id);
   const unavailable = !local.version && !local.legacy;
-  const conflict = change !== 'refresh' && !!current && !matchesDevice(active, current);
+  const conflict =
+    change !== 'refresh' && !!current && !matchesDevice(active, current, canonicalUrls);
   const next = { ...active };
   const edited = typeof change !== 'string';
   if (edited) {
@@ -359,10 +371,16 @@ export function updateThreads(
     active: next,
     threads: visible,
     session(compact = false) {
-      return serializeThreads(visible, next.id, false, now, compact ? saved : undefined);
+      return serializeThreads(visible, next.id, false, now, new Set(), compact ? saved : undefined);
     },
     local: changed
-      ? writeThreads([...saved.values()], next.saved ? next.id : local.activeId, true, now)
+      ? serializeThreads(
+          [...saved.values()],
+          next.saved ? next.id : local.activeId,
+          true,
+          now,
+          canonicalUrls,
+        )
       : null,
     full,
     failed:
@@ -376,7 +394,7 @@ export function writeThreads(
   savedOnly = false,
   now = Date.now(),
 ): string {
-  return serializeThreads(threads, activeId, savedOnly, now);
+  return serializeThreads(threads, activeId, savedOnly, now, new Set());
 }
 
 const EMPTY_HISTORY = writeThreads([], null, true);
@@ -447,7 +465,7 @@ export function deleteThread(
           const copies =
             update?.threads ?? decode(readHistory(browser.localStorage).raw, true, now).threads;
           const saved = new Map(copies.map((copy) => [copy.id, copy]));
-          return serializeThreads(remaining, tab.activeId, false, now, saved);
+          return serializeThreads(remaining, tab.activeId, false, now, new Set(), saved);
         },
       });
 
@@ -470,6 +488,7 @@ function serializeThreads(
   activeId: string | null,
   savedOnly: boolean,
   now: number,
+  canonicalUrls: Set<string>,
   device?: ReadonlyMap<string, ChatThread>,
 ): string {
   const clean = threads
@@ -485,13 +504,13 @@ function serializeThreads(
   const entries = device
     ? clean.filter((thread) => {
         const copy = device.get(thread.id);
-        return !thread.saved || !copy || !matchesDevice(thread, copy);
+        return !thread.saved || !copy || !matchesDevice(thread, copy, canonicalUrls);
       })
     : clean;
   const history = {
     version: 3,
     activeId: clean.some((thread) => thread.id === activeId) ? activeId : null,
-    threads: entries.map(storedThread),
+    threads: entries.map((thread) => storedThread(thread, canonicalUrls)),
   };
   if (!device) {
     const raw = JSON.stringify(history);
