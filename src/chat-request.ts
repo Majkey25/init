@@ -13,7 +13,7 @@ function fitsByteLimit(body: string): boolean {
   const encoder = new TextEncoder();
   const buffer = new Uint8Array(64 * 1024);
   let bytes = 0;
-  for (let offset = 0; offset < body.length; ) {
+  for (let offset = 0; offset < body.length;) {
     // Include the next code unit so a surrogate pair at the buffer edge stays intact.
     const input = body.slice(offset, offset + buffer.length + 1);
     const { read, written } = encoder.encodeInto(input, buffer);
