@@ -9,19 +9,7 @@ function fitsByteLimit(body: string): boolean {
   // UTF-8 uses one to three bytes per UTF-16 code unit, or four for a surrogate pair.
   if (body.length * 3 <= MAX_CHAT_BYTES) return true;
   if (body.length > MAX_CHAT_BYTES) return false;
-
-  const encoder = new TextEncoder();
-  const buffer = new Uint8Array(64 * 1024);
-  let bytes = 0;
-  for (let offset = 0; offset < body.length;) {
-    // Include the next code unit so a surrogate pair at the buffer edge stays intact.
-    const input = body.slice(offset, offset + buffer.length + 1);
-    const { read, written } = encoder.encodeInto(input, buffer);
-    bytes += written;
-    if (bytes > MAX_CHAT_BYTES) return false;
-    offset += read;
-  }
-  return true;
+  return new TextEncoder().encode(body).length <= MAX_CHAT_BYTES;
 }
 
 export function chatRequestBody(lang: 'cs' | 'en', turns: readonly ChatTurn[]): string {
