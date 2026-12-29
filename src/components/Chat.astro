@@ -291,10 +291,10 @@ const runtime = cs
     FILE_TYPES,
     MAX_FILE_BYTES,
     MAX_ATTACHMENTS,
-    MAX_CHAT_BYTES,
     isChatFile,
     type ChatFile,
   } from '../chat-file';
+  import { chatRequestBody, MAX_ASSISTANT } from '../chat-request';
   import {
     chatSources,
     projectImagePath,
@@ -325,7 +325,7 @@ const runtime = cs
     networkFailure,
     type ChatErrorCode,
   } from '../chat-errors';
-  import { readChatStream } from '../chat-stream';
+  import { createMarkdownStream, readChatStream } from '../chat-stream';
   type Session = { token: string; expires: number };
   type Runtime = Record<
     | 'sources'
@@ -379,9 +379,6 @@ const runtime = cs
   let turnstileLoading: Promise<Turnstile> | null = null;
 
   const SESSION = 'chat:session';
-  const MAX_TURNS = 12; // the Worker accepts at most 12
-  const MAX_ASSISTANT = 6000;
-  const MAX_CHARS = 30_000;
 
   // ---------- Markdown subset into DOM nodes ----------
 
@@ -1110,13 +1107,14 @@ const runtime = cs
     }
 
     /** Renders an assistant answer, its cited sources and the copy action. */
-    #fill(item: HTMLElement, turn: Stored, streaming = false) {
+    #fill(item: HTMLElement, turn: Stored, stream?: ReturnType<typeof createMarkdownStream>) {
       const following = this.#log.scrollHeight - this.#log.scrollTop - this.#log.clientHeight < 120;
       const sources = turn.sources ?? [];
       const body = item.querySelector<HTMLElement>('.msg__body')!;
-      body.replaceChildren(...markdown(turn.content, sources));
-      item.classList.toggle('is-streaming', streaming);
-      if (streaming) {
+      if (stream) stream(body, turn.content, sources);
+      else body.replaceChildren(...markdown(turn.content, sources));
+      item.classList.toggle('is-streaming', !!stream);
+      if (stream) {
         if (following) this.#log.scrollTop = this.#log.scrollHeight;
         return;
       }
@@ -1344,7 +1342,7 @@ const runtime = cs
         const token = await this.#session(signal, fresh);
         signal.throwIfAborted();
         this.#status.textContent = this.#text.searching;
-        const res = await fetch(`${this.#api}/chat`, {
+        const res = await fetch(`${this.#api}/chat?sources=compact`, {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
@@ -1371,11 +1369,12 @@ const runtime = cs
       dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
       item.querySelector('.msg__body')!.append(dots);
       this.#status.textContent = this.#text.verifying;
+      const stream = createMarkdownStream(markdown);
       let frame = 0;
       const paint = () => {
         frame = 0;
         if (this.#busy !== controller) return;
-        this.#fill(item, turn, true);
+        this.#fill(item, turn, stream);
       };
       // A reset or a newer answer replaced this one; it must not touch the conversation.
       const stale = () => this.#busy !== controller;
@@ -1386,24 +1385,8 @@ const runtime = cs
           });
           if (stale()) return;
         }
-        const messages = this.#turns
-          .filter((turn) => turn.content.trim() || turn.images?.length || turn.files?.length)
-          .slice(-MAX_TURNS)
-          .map(({ role, content, images, files }) => ({
-            role,
-            content: content.slice(0, MAX_ASSISTANT),
-            ...(images?.length ? { images } : {}),
-            ...(files?.length ? { files } : {}),
-          }));
-        // The Worker also caps characters and bytes (Czech letters take two); drop the oldest.
-        const body = () => JSON.stringify({ lang: this.#lang, messages });
-        const chars = () => messages.reduce((sum, m) => sum + m.content.length, 0);
-        while (
-          messages.length > 1 &&
-          (chars() > MAX_CHARS || new TextEncoder().encode(body()).length > MAX_CHAT_BYTES)
-        )
-          messages.shift();
-        const res = await this.#post(body(), controller.signal);
+        const body = chatRequestBody(this.#lang, this.#turns);
+        const res = await this.#post(body, controller.signal);
         if (!res.ok)
           throw new ChatError(chatHttpError(res.status, await res.json().catch(() => null)));
         if (!res.body) throw new ChatError('protocol');

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MAX_CHAT_BYTES } from '../src/chat-file.ts';
+import { chatRequestBody } from '../src/chat-request.ts';
 import {
   chatFollowups,
   chatSources,
@@ -24,6 +26,31 @@ const thread = (
   saved = false,
   turns: ChatTurn[] = [{ role: 'user', content: 'Hello' }],
 ): ChatThread => ({ id, title: id, updatedAt, saved, turns });
+
+test('chat requests trim history before serializing the retained turns once', (t) => {
+  const turns = Array.from({ length: 13 }, (_, i): ChatTurn =>
+    i % 2
+      ? { role: 'assistant', content: 'ř'.repeat(6000) }
+      : { role: 'user', content: '🙂'.repeat(1000) },
+  );
+  const expected = JSON.stringify({ lang: 'cs', messages: turns.slice(-7) });
+  const stringify = t.mock.method(JSON, 'stringify');
+  assert.equal(chatRequestBody('cs', turns), expected);
+  assert.equal(stringify.mock.callCount(), 1);
+});
+
+test('chat requests keep an exact UTF-8 fit and drop the oldest turn one byte over', () => {
+  const latest: ChatTurn = { role: 'user', content: 'Příliš 🐎' };
+  const oldest: ChatTurn = { role: 'user', content: '', images: [''] };
+  const turns = [oldest, latest];
+  const overhead = Buffer.byteLength(JSON.stringify({ lang: 'cs', messages: turns }));
+  // Synthetic three-byte characters exercise the worst case for the UTF-8 bound.
+  const size = MAX_CHAT_BYTES - overhead;
+  oldest.images = ['界'.repeat(Math.floor(size / 3)) + 'x'.repeat(size % 3)];
+  assert.equal(Buffer.byteLength(chatRequestBody('cs', turns)), MAX_CHAT_BYTES);
+  oldest.images[0] += 'x';
+  assert.equal(chatRequestBody('cs', turns), JSON.stringify({ lang: 'cs', messages: [latest] }));
+});
 
 test('stored history strips attachment payloads and credentials but retains markers and followups', () => {
   const followups = ['What projects?', 'What technologies?', 'What experience?'];
@@ -582,6 +609,35 @@ test('stored citations cannot activate unsafe URLs and private-file excerpts rem
     ]),
     [{ id: 'S10', title: 'CV document', url: null, excerpt: 'Page 1: professional experience' }],
   );
+});
+
+test('history parses repeated canonical URLs once per operation', (t) => {
+  const url = 'https://example.org/project/';
+  const link = 'https://example.org/code';
+  const sources = [{ id: 'S1', title: 'Project', url, links: [link, url, link] }];
+  const answer: ChatTurn = { role: 'assistant', content: 'Answer [S1]', sources };
+  const active = thread('a', now, true, [answer, answer]);
+  const threads = [active, thread('b', now, true, [answer])];
+  const raw = JSON.stringify({ version: 3, activeId: 'a', threads });
+  const urls = t.mock.method(globalThis, 'URL');
+  assert.equal(writeThreads(threads, 'a', true, now), raw);
+  assert.equal(urls.mock.callCount(), 2);
+  const update = updateThreads(threads, active, raw, 'save', now);
+  assert.equal(update.local, raw);
+  assert.equal(urls.mock.callCount(), 4);
+  assert.equal(update.session(), raw);
+  assert.equal(urls.mock.callCount(), 6);
+});
+
+test('normalizing a source URL never makes its original spelling a valid link', () => {
+  const url = 'https://EXAMPLE.org:443';
+  const canonical = 'https://example.org/';
+  const source = { id: 'S1', title: 'Project', url };
+  const sources = [source, { ...source, links: [url] }, { ...source, links: [canonical] }];
+  assert.deepEqual(chatSources(sources), [
+    { ...source, url: canonical },
+    { ...source, url: canonical, links: [canonical] },
+  ]);
 });
 
 test('saved citations still match the scanner and weather images after the rename', () => {

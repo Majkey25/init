@@ -110,6 +110,23 @@ test('split JSON escapes, Czech text and surrogate pairs never expose JSON or br
   assert.deepEqual(step.value.followups, questions);
 });
 
+test('a split prefix, escapes and a surrogate pair preserve answer chunk boundaries', async (t) => {
+  stub(
+    t,
+    sse([
+      delta(' {"ans'),
+      delta('wer" : "A\\uD8'),
+      delta('3D\\'),
+      delta('uDE'),
+      delta('00B\\'),
+      delta('nC","followups":[]}'),
+      completed,
+    ]),
+  );
+  const stream = streamAnswer(env, input, new AbortController().signal);
+  assert.deepEqual(await Array.fromAsync(stream), ['A', '😀B', '\nC']);
+});
+
 test('a search-only response returns the query and usage without invented questions', async (t) => {
   stub(
     t,
