@@ -1,4 +1,33 @@
 import { ChatError, networkFailure } from './chat-errors.ts';
+import type { ChatSource } from './chat-history.ts';
+
+/** Reuse completed blocks for one streaming answer. Each sources event replaces the array. */
+export function createMarkdownStream(markdown: (text: string, sources: ChatSource[]) => Node[]) {
+  let prefix = '';
+  let kept = 0;
+  let previousSources: ChatSource[] | undefined;
+
+  return (body: HTMLElement, text: string, sources: ChatSource[]) => {
+    // Outside code fences a blank line ends both lists and paragraphs. Keep the last
+    // visible block in the tail so each paint still recreates the streaming caret.
+    const split = text.includes('```') ? -1 : text.trimEnd().lastIndexOf('\n\n');
+    const complete = split < 0 ? '' : text.slice(0, split + 2);
+    if (sources !== previousSources || !complete.startsWith(prefix)) {
+      prefix = '';
+      kept = 0;
+    }
+
+    const added = complete === prefix ? [] : markdown(complete.slice(prefix.length), sources);
+    const tail = markdown(text.slice(complete.length), sources);
+    if (kept) {
+      while (body.childNodes.length > kept) body.lastChild!.remove();
+      body.append(...added, ...tail);
+    } else body.replaceChildren(...added, ...tail);
+    kept += added.length;
+    prefix = complete;
+    previousSources = sources;
+  };
+}
 
 /** The Worker sends one JSON line per event. Only its first done completes the answer. */
 export async function readChatStream(

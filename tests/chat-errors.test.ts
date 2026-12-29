@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { canRetryChatError, chatErrorCode, chatErrors, chatHttpError } from '../src/chat-errors.ts';
-import { readChatStream } from '../src/chat-stream.ts';
+import { createMarkdownStream, readChatStream } from '../src/chat-stream.ts';
 
 test('chat errors preserve known causes and never expose unknown server messages', () => {
   assert.equal(chatHttpError(429, { error: 'credits' }), 'credits');
@@ -61,4 +61,47 @@ test('a stopped, dropped or failed stream never completes a partial answer', asy
     const failure = reason === 'stopped' ? { name: 'AbortError' } : { message: reason };
     await assert.rejects(answer, failure);
   }
+});
+
+test('streaming reuses completed blocks but always repaints the block with the caret', () => {
+  const children: Node[] = [];
+  const body = {
+    childNodes: children,
+    lastChild: { remove: () => children.pop() },
+    append: (...nodes: Node[]) => children.push(...nodes),
+    replaceChildren: (...nodes: Node[]) => children.splice(0, children.length, ...nodes),
+  } as unknown as HTMLElement;
+  const parsed: string[] = [];
+  const paint = createMarkdownStream((text) => {
+    parsed.push(text);
+    return text
+      .trim()
+      .split('\n\n')
+      .map((textContent) => ({ textContent }) as Node);
+  });
+  const sources = [{ id: 'S1', title: 'Docs', url: null }];
+  const answer = '[S1]\n\n- one\n- two\n\n';
+  paint(body, answer, sources);
+  const [first, list] = children;
+  parsed.length = 0;
+  paint(body, answer + '  ', sources);
+  assert.deepEqual(parsed, ['- one\n- two\n\n  ']);
+  assert.equal(children[0], first);
+  assert.notEqual(children[1], list);
+
+  paint(body, answer + 'more', sources);
+  paint(body, answer + 'more text', sources);
+  assert.deepEqual(
+    children.map((node) => node.textContent),
+    ['[S1]', '- one\n- two', 'more text'],
+  );
+  assert.equal(children[0], first);
+  const updated = [{ id: 'S1', title: 'New docs', url: null }];
+  paint(body, answer + 'more text', updated);
+  assert.notEqual(children[0], first);
+  paint(body, 'Edited\n\nmore', updated);
+  assert.equal(children[0]?.textContent, 'Edited');
+  const fenced = 'Edited\n\n  ```\n\nmore';
+  paint(body, fenced, updated);
+  assert.equal(parsed.at(-1), fenced);
 });
