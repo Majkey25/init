@@ -105,6 +105,18 @@ test('streaming replaces the whole reply during focus, presses and text selectio
   }
 });
 
+test('streaming recreates Markdown links on each paint to reset their hover transition', () => {
+  const { body, children } = streamBody();
+  const paint = createMarkdownStream((text) => [{ textContent: text } as Node]);
+  const sources = [{ id: 'S1', title: 'Docs', url: 'https://example.com/' }];
+  const reply = '[Docs](https://example.com/)\n\nNext';
+  paint(body, reply, sources);
+  const first = children[0];
+  paint(body, reply + ' word', sources);
+  assert.notEqual(children[0], first);
+  assert.equal(children[0]?.textContent, reply + ' word');
+});
+
 test('streaming reuses completed blocks but always repaints the block with the caret', () => {
   const { body, children } = streamBody();
   const parsed: string[] = [];

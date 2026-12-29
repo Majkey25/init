@@ -24,7 +24,9 @@ export function createMarkdownStream(markdown: (text: string, sources: ChatSourc
   return (body: HTMLElement, text: string, sources: ChatSource[]) => {
     // Outside code fences a blank line ends both lists and paragraphs. Keep the last
     // visible block in the tail so each paint still recreates the streaming caret.
-    const split = text.includes('```') ? -1 : text.trimEnd().lastIndexOf('\n\n');
+    // Recreate Markdown links on each paint to reset their hover underline transition.
+    const split =
+      text.includes('```') || text.includes('](') ? -1 : text.trimEnd().lastIndexOf('\n\n');
     const complete = split < 0 || hasInteraction(body) ? '' : text.slice(0, split + 2);
     if (sources !== previousSources || !complete.startsWith(prefix)) {
       prefix = '';
