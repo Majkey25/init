@@ -258,6 +258,7 @@ async function chat(
   env: Env,
   cors: HeadersInit,
   requestId: string,
+  compactSources: boolean,
 ): Promise<Response> {
   const token = /^Bearer (\S{1,512})$/.exec(request.headers.get('authorization') ?? '')?.[1];
   const session = token ? await verifySession(env.SESSION_SECRET, token) : null;
@@ -307,8 +308,8 @@ async function chat(
         id,
         title,
         url,
-        // Indexed public text and approved uploads, never live-search summaries.
-        ...(url === null || links !== undefined ? { excerpt: text } : {}),
+        // Only indexed sources have a links array. Compact clients need excerpts for files.
+        ...(url === null || (!compactSources && links !== undefined) ? { excerpt: text } : {}),
         ...(links?.length ? { links } : {}),
       })),
     );
@@ -463,7 +464,8 @@ export default {
       }
       const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
       if (pathname === '/api/session') return json(await createSession(request, env, ip), cors);
-      return await chat(request, env, cors, requestId);
+      const compactSources = url.searchParams.get('sources') === 'compact';
+      return await chat(request, env, cors, requestId, compactSources);
     } catch (error) {
       if (error instanceof HttpError) {
         console.log(
