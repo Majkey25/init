@@ -4,11 +4,15 @@ import { startMatrix } from './matrix';
 export function startBackdrop(canvas: HTMLCanvasElement) {
   const root = document.documentElement;
   let stop = () => {};
+  let themeName: string | null = null;
   const apply = () => {
+    const next = root.dataset.theme ?? '';
+    if (themeName === next) return;
+    themeName = next;
     stop();
     canvas.width = 0; // Discard the previous theme's pixels before the next paint.
     const color = getComputedStyle(canvas).color;
-    stop = root.dataset.theme === 'matrix' ? startMatrix(canvas, color) : startDots(canvas, color);
+    stop = next === 'matrix' ? startMatrix(canvas, color) : startDots(canvas, color);
   };
   const theme = new MutationObserver(apply);
   theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -20,14 +24,17 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
 }
 
 function startDots(canvas: HTMLCanvasElement, color: string) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
   const owner = new AbortController();
   const { signal } = owner;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const page = canvas.parentElement?.classList.contains('page-backdrop');
-  let origin = 0;
+  const page = canvas.parentElement?.closest<HTMLElement>('.page-backdrop');
+  // Keep the intro on one canvas. For a scrolling page, reuse short strips
+  // so crossing a row boundary never redraws the entire viewport.
+  type Strip = { ctx: CanvasRenderingContext2D; top: number };
+  const strips: Strip[] = [];
+  let stride = 0;
   let offset = 0;
+  let paintedOffset = 0;
   let frame = 0;
   let release = 0;
   let last = 0;
@@ -51,28 +58,40 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
 
   // Round the dirty rectangle out to whole cells, past the reach of the pointer.
   // This keeps the rest of the screen untouched, including on high-DPI displays.
-  const paint = (left: number, upper: number, right: number, lower: number) => {
-    const x0 = Math.max(0, Math.floor(left / gap) * gap);
-    const y0 = Math.max(0, Math.floor(upper / gap) * gap);
-    const x1 = Math.min(width, Math.ceil(right / gap) * gap);
-    const y1 = Math.min(height, Math.ceil(lower / gap) * gap);
+  const paint = (
+    { ctx, top: origin }: Strip,
+    x0 = 0,
+    y0 = origin,
+    x1 = width,
+    y1 = origin + stride,
+  ) => {
     ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    // A displaced dot can cross into the adjacent strip. Draw the same
+    // source row on both sides and let the canvas clip it at the seam.
+    if (strength && page) {
+      if (y0 === origin && origin > 0) y0 -= gap;
+      if (y1 === origin + stride) y1 += gap;
+    }
     for (let row = y0; row < y1; row += gap) {
       for (let col = x0; col < x1; col += gap) {
-        const key = (origin + row) * 137 + col;
+        const key = row * 137 + col;
         const px = col + gap / 2 + (noise(key) - 0.5) * 7;
         const py = row + gap / 2 + (noise(key + 1) - 0.5) * 7;
         const dx = px - x,
           dy = py - (y + offset);
         const distance = dx * dx + dy * dy;
         const weight =
-          distance < (radius * 2.5) ** 2 ? strength * Math.exp(-distance / (radius * radius)) : 0;
+          strength && distance < (radius * 2.5) ** 2
+            ? strength * Math.exp(-distance / (radius * radius))
+            : 0;
         const push = weight ? (weight * 31) / (Math.sqrt(distance) + 14) : 0;
+        const cy = py + (dy + dx * 0.31) * push;
+        if (cy < origin - 3 || cy > origin + stride + 3) continue;
         ctx.globalAlpha = 0.16 + noise(key + 2) * 0.13 + weight * 0.52;
         ctx.beginPath();
         ctx.arc(
           px + (dx - dy * 0.31) * push,
-          py + (dy + dx * 0.31) * push,
+          cy,
           0.65 + noise(key + 3) * 0.47 + weight,
           0,
           Math.PI * 2,
@@ -83,20 +102,24 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
   };
 
   const paintPointer = (oldX: number, oldY: number) => {
+    paintedOffset = offset;
     const pad = radius * 2.7;
-    paint(
-      Math.min(oldX, x) - pad,
-      Math.min(oldY, y + offset) - pad,
-      Math.max(oldX, x) + pad,
-      Math.max(oldY, y + offset) + pad,
-    );
+    const x0 = Math.max(0, Math.floor((Math.min(oldX, x) - pad) / gap) * gap);
+    const x1 = Math.min(width, Math.ceil((Math.max(oldX, x) + pad) / gap) * gap);
+    const upper = Math.floor((Math.min(oldY, y + offset) - pad) / gap) * gap;
+    const lower = Math.ceil((Math.max(oldY, y + offset) + pad) / gap) * gap;
+    for (const strip of strips) {
+      const y0 = Math.max(strip.top, upper);
+      const y1 = Math.min(strip.top + stride, lower);
+      if (y0 < y1) paint(strip, x0, y0, x1, y1);
+    }
   };
   const tick = (now: number) => {
     frame = 0;
     const dt = last ? now - last : 16;
     const ease = 1 - Math.exp(-dt / (targetStrength ? 73 : 180));
     const oldX = x,
-      oldY = y + offset;
+      oldY = y + paintedOffset;
     x += (targetX - x) * ease;
     y += (targetY - y) * ease;
     strength += (targetStrength - strength) * ease;
@@ -118,6 +141,7 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     targetX = event.clientX;
     targetY = event.clientY - top;
     if (!strength) {
+      paintedOffset = offset;
       x = targetX;
       y = targetY;
     }
@@ -131,50 +155,82 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     clearTimeout(release);
     frame = last = strength = targetStrength = 0;
   };
-  // The canvas scrolls with the document. Keep the pointer in viewport
-  // coordinates and move the canvas by whole rows before either edge appears.
-  const followPage = () => {
-    if (!page || !width || !height || document.hidden) return;
-    const stride = 10 * gap;
-    const oldOffset = offset;
-    offset = scrollY - origin;
-    if ((!origin || offset >= 4 * gap) && offset <= 2 * stride && origin % gap === 0) {
-      if (strength && offset !== oldOffset) paintPointer(x, y + oldOffset);
-      return;
+  const place = (force: boolean) => {
+    const first = Math.max(0, Math.floor(offset / stride) - 1);
+    for (let i = first; i < first + strips.length; i++) {
+      const strip = strips[i % strips.length]!;
+      if (!force && strip.top === i * stride) continue;
+      strip.top = i * stride;
+      if (page) strip.ctx.canvas.style.top = `${strip.top}px`;
+      const { canvas: surface } = strip.ctx;
+      strip.ctx.setTransform(
+        surface.width / width,
+        0,
+        0,
+        surface.height / stride,
+        0,
+        -i * surface.height,
+      );
+      paint(strip);
     }
-    origin = Math.max(0, Math.round(scrollY / stride) - 1) * stride;
-    offset = scrollY - origin;
-    canvas.style.translate = `0 ${origin}px`;
-    return true;
+  };
+  const followPage = () => {
+    if (!strips.length || document.hidden) return;
+    const oldOffset = offset;
+    offset = scrollY;
+    if (Math.floor(oldOffset / stride) !== Math.floor(offset / stride)) place(false);
+    // An already scheduled pointer frame will cover both scroll positions.
+    if (!frame && strength && offset !== oldOffset) paintPointer(x, y + paintedOffset);
+  };
+  const clearStrips = () => {
+    for (const strip of strips) {
+      if (strip.ctx.canvas === canvas) continue;
+      strip.ctx.canvas.width = 0;
+      strip.ctx.canvas.remove();
+    }
+    strips.length = 0;
   };
   const reset = () => {
     cancel();
-    followPage();
-    if (!document.hidden) paint(0, 0, width, height);
+    offset = page ? scrollY : 0;
+    if (strips.length && !document.hidden) place(true);
   };
   const sizing = new ResizeObserver(([entry]) => {
     if (!entry) return;
     ({ width, height } = entry.contentRect);
-    if (!width || !height) return;
-    top = canvas.getBoundingClientRect().top + (page ? scrollY - origin : 0);
+    if (!width || !height) {
+      cancel();
+      clearStrips();
+      return;
+    }
+    top = canvas.getBoundingClientRect().top + (page ? scrollY : 0);
     gap = width < 460 ? 21 : 24;
     radius = width < 460 ? 67 : 88;
-    const ratio = Math.min(devicePixelRatio, 2, 2560 / Math.max(1, width, height));
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    ctx.fillStyle = color;
+    clearStrips();
+    stride = page ? 6 * gap : height;
+    // Cover a partial first strip and one spare on either side.
+    const count = page ? Math.ceil(height / stride) + 3 : 1;
+    const ratio = Math.min(devicePixelRatio, 2, 2560 / Math.max(width, count * stride));
+    for (let i = 0; i < count; i++) {
+      const surface = page ? document.createElement('canvas') : canvas;
+      const pen = surface.getContext('2d');
+      if (!pen) {
+        clearStrips();
+        return;
+      }
+      surface.width = Math.round(width * ratio);
+      surface.height = Math.round(stride * ratio);
+      if (page) {
+        surface.style.height = `${stride}px`;
+        page.append(surface);
+      }
+      pen.fillStyle = color;
+      strips.push({ ctx: pen, top: 0 });
+    }
     reset();
   });
   sizing.observe(canvas);
-  if (page)
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (followPage()) paint(0, 0, width, height);
-      },
-      { passive: true, signal },
-    );
+  if (page) window.addEventListener('scroll', followPage, { passive: true, signal });
   window.addEventListener('pointermove', move, { passive: true, signal });
   window.addEventListener('pointerdown', move, { passive: true, signal });
   window.addEventListener('pointercancel', rest, { signal });
@@ -192,6 +248,6 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
     owner.abort();
     sizing.disconnect();
     cancel();
-    canvas.style.removeProperty('translate');
+    clearStrips();
   };
 }

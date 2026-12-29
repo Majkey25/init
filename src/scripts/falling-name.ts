@@ -142,7 +142,12 @@ function createScene(title: HTMLElement, name: string, canvas: HTMLCanvasElement
     last = 0,
     accumulated = 0;
 
+  // Keep the simulation running so returning to the hero shows the same
+  // landing. Flush its last pose even if the bodies fell asleep offscreen.
+  let pendingDraw = false;
   const draw = () => {
+    pendingDraw = scrollY > floor + em;
+    if (pendingDraw) return;
     for (const { element, body, w, h } of pieces) {
       const x = body.position.x - box.left - w / 2;
       const y = body.position.y - top - h / 2;
@@ -333,6 +338,7 @@ function createScene(title: HTMLElement, name: string, canvas: HTMLCanvasElement
     },
     wake,
     setReturning(value: boolean) {
+      if (pendingDraw && !layer.hidden) draw();
       if (value === returning) return;
       drop();
       returning = value;

@@ -16,18 +16,32 @@ export function watchSignalEdge(canvas: HTMLCanvasElement, update: (edge: Float3
 
 type Blend = [number, number, number];
 
-// The pulse envelope depends only on the column count. Keep the last size at full precision.
-let cachedEnvelope: Float64Array | undefined;
-function pulseEnvelope(cols: number) {
-  if (cachedEnvelope?.length === cols + 1) return cachedEnvelope;
-  const envelope = new Float64Array(cols + 1);
-  for (let i = 0; i <= cols; i++) {
-    const u = i / cols;
-    envelope[i] = Math.exp(-((u - 0.49) ** 2) * 14);
+// sin(column + row) = sin(column) cos(row) + cos(column) sin(row).
+// Cache only the last grid. The animated phase belongs to the row, so
+// even a three-way blend needs no trigonometry in the vertex loop.
+function makeGrid(cols: number) {
+  function basis(frequency: number, gain: (u: number) => number) {
+    const sin = new Float64Array(cols + 1);
+    const cos = new Float64Array(cols + 1);
+    for (let i = 0; i <= cols; i++) {
+      const u = i / cols;
+      const angle = u * tau * frequency;
+      const scale = gain(u);
+      sin[i] = Math.sin(angle) * scale;
+      cos[i] = Math.cos(angle) * scale;
+    }
+    return { sin, cos };
   }
-  cachedEnvelope = envelope;
-  return envelope;
+  return {
+    cols,
+    low: basis(1.65, () => 0.63),
+    high: basis(3.1, () => 0.26),
+    beat: basis(3.2, (u) => Math.exp(-((u - 0.49) ** 2) * 14)),
+    reflection: basis(2, (u) => 0.73 * Math.sin(u * tau * 0.5)),
+    tail: basis(4, () => 0.28),
+  };
 }
+let grid: ReturnType<typeof makeGrid> | undefined;
 
 export function traceSignal(
   ctx: Pick<
@@ -55,7 +69,8 @@ export function traceSignal(
   const [strings, pulse, echo] = weights;
   const rows = width < 600 ? 48 : 76;
   const cols = edge.length - 1;
-  const envelope = pulse === 0 ? null : pulseEnvelope(cols);
+  if (grid?.cols !== cols) grid = makeGrid(cols);
+  const { low, high, beat, reflection, tail } = grid;
   const burst = kick * 0.28;
   const phase = 2.4 * start + burst;
   // Reserve room for the largest possible wave in the current blend.
@@ -76,27 +91,43 @@ export function traceSignal(
     ctx.globalAlpha = j % 12 === 0 ? 0.98 : 0.43 + 0.24 * Math.cos(offset * 4);
     ctx.lineWidth = j % 12 === 0 ? 1.3 : 0.86;
     ctx.beginPath();
+    const lowPhase = offset * 1.12 - phase + 0.12;
+    const highPhase = -offset * 0.68 - phase + 0.45;
+    const beatPhase = phase - offset * 0.88;
+    const reflectionPhase = phase + offset * 2.7;
+    const tailPhase = offset + phase;
+    const lowCos = Math.cos(lowPhase),
+      lowSin = Math.sin(lowPhase);
+    const highCos = Math.cos(highPhase),
+      highSin = Math.sin(highPhase);
+    const beatCos = Math.cos(beatPhase),
+      beatSin = Math.sin(beatPhase);
+    const reflectionCos = Math.cos(reflectionPhase),
+      reflectionSin = Math.sin(reflectionPhase);
+    const tailCos = Math.cos(tailPhase),
+      tailSin = Math.sin(tailPhase);
     for (let i = 0; i <= cols; i++) {
       const u = i / cols;
-      const s = u * tau;
       // Blends can retain tiny weights. Skip only exact zeros.
       let wave = 0;
       if (strings !== 0) {
         const harmonic =
-          Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
-          Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
+          low.sin[i]! * lowCos +
+          low.cos[i]! * lowSin +
+          high.sin[i]! * highCos +
+          high.cos[i]! * highSin +
           0.21 * offset;
         wave = strings * harmonic;
       }
-      if (envelope) {
-        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope[i]! + 0.16 * offset;
-        wave += pulse * beat;
-      }
+      if (pulse !== 0)
+        wave += pulse * (beat.sin[i]! * beatCos + beat.cos[i]! * beatSin + 0.16 * offset);
       if (echo !== 0) {
-        const reflection =
-          0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
-          0.28 * Math.cos(4 * s + offset + phase);
-        wave += echo * reflection;
+        wave +=
+          echo *
+          (reflection.sin[i]! * reflectionCos +
+            reflection.cos[i]! * reflectionSin +
+            tail.cos[i]! * tailCos -
+            tail.sin[i]! * tailSin);
       }
       const y = height * (0.5 + amplitude * wave + bends[i]!);
       edge[i] = Math.min(edge[i]!, y);

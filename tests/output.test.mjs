@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const checker = fileURLToPath(new URL('../scripts/check-output.mjs', import.meta.url));
 const scratch = resolve('.reference/tmp');
+
+test('the built project reel keeps its scroll timeline outside the animation shorthand', async () => {
+  const html = await readFile('dist/index.html', 'utf8');
+  // Browsers discard the whole shorthand if the minifier appends scroll(root).
+  const rule = html.match(/\.work-reel[^{]*\{([^{}]*animation:[^{}]*reel-scroll[^{}]*)\}/)?.[1];
+  assert.ok(rule);
+  assert.match(rule, /animation-timeline:\s*(?:var\(--reel-timeline\)|scroll\(root\))/);
+});
 
 test('artifact safety checks inspect real output files', async (t) => {
   await mkdir(scratch, { recursive: true });
