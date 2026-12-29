@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MAX_CHAT_BYTES } from '../src/chat-file.ts';
+import { chatRequestBody } from '../src/chat-request.ts';
 import {
   chatFollowups,
   chatSources,
@@ -24,6 +26,31 @@ const thread = (
   saved = false,
   turns: ChatTurn[] = [{ role: 'user', content: 'Hello' }],
 ): ChatThread => ({ id, title: id, updatedAt, saved, turns });
+
+test('chat requests trim history before serializing the retained turns once', (t) => {
+  const turns = Array.from({ length: 13 }, (_, i): ChatTurn =>
+    i % 2
+      ? { role: 'assistant', content: 'ř'.repeat(6000) }
+      : { role: 'user', content: '🙂'.repeat(1000) },
+  );
+  const expected = JSON.stringify({ lang: 'cs', messages: turns.slice(-7) });
+  const stringify = t.mock.method(JSON, 'stringify');
+  assert.equal(chatRequestBody('cs', turns), expected);
+  assert.equal(stringify.mock.callCount(), 1);
+});
+
+test('chat requests keep an exact UTF-8 fit and drop the oldest turn one byte over', () => {
+  const latest: ChatTurn = { role: 'user', content: 'Příliš 🐎' };
+  const oldest: ChatTurn = { role: 'user', content: '', images: [''] };
+  const turns = [oldest, latest];
+  const overhead = Buffer.byteLength(JSON.stringify({ lang: 'cs', messages: turns }));
+  // Synthetic three-byte characters exercise the worst case for the UTF-8 bound.
+  const size = MAX_CHAT_BYTES - overhead;
+  oldest.images = ['界'.repeat(Math.floor(size / 3)) + 'x'.repeat(size % 3)];
+  assert.equal(Buffer.byteLength(chatRequestBody('cs', turns)), MAX_CHAT_BYTES);
+  oldest.images[0] += 'x';
+  assert.equal(chatRequestBody('cs', turns), JSON.stringify({ lang: 'cs', messages: [latest] }));
+});
 
 test('stored history strips attachment payloads and credentials but retains markers and followups', () => {
   const followups = ['What projects?', 'What technologies?', 'What experience?'];

@@ -291,10 +291,10 @@ const runtime = cs
     FILE_TYPES,
     MAX_FILE_BYTES,
     MAX_ATTACHMENTS,
-    MAX_CHAT_BYTES,
     isChatFile,
     type ChatFile,
   } from '../chat-file';
+  import { chatRequestBody, MAX_ASSISTANT } from '../chat-request';
   import {
     chatSources,
     projectImagePath,
@@ -379,9 +379,6 @@ const runtime = cs
   let turnstileLoading: Promise<Turnstile> | null = null;
 
   const SESSION = 'chat:session';
-  const MAX_TURNS = 12; // the Worker accepts at most 12
-  const MAX_ASSISTANT = 6000;
-  const MAX_CHARS = 30_000;
 
   // ---------- Markdown subset into DOM nodes ----------
 
@@ -1386,24 +1383,8 @@ const runtime = cs
           });
           if (stale()) return;
         }
-        const messages = this.#turns
-          .filter((turn) => turn.content.trim() || turn.images?.length || turn.files?.length)
-          .slice(-MAX_TURNS)
-          .map(({ role, content, images, files }) => ({
-            role,
-            content: content.slice(0, MAX_ASSISTANT),
-            ...(images?.length ? { images } : {}),
-            ...(files?.length ? { files } : {}),
-          }));
-        // The Worker also caps characters and bytes (Czech letters take two); drop the oldest.
-        const body = () => JSON.stringify({ lang: this.#lang, messages });
-        const chars = () => messages.reduce((sum, m) => sum + m.content.length, 0);
-        while (
-          messages.length > 1 &&
-          (chars() > MAX_CHARS || new TextEncoder().encode(body()).length > MAX_CHAT_BYTES)
-        )
-          messages.shift();
-        const res = await this.#post(body(), controller.signal);
+        const body = chatRequestBody(this.#lang, this.#turns);
+        const res = await this.#post(body, controller.signal);
         if (!res.ok)
           throw new ChatError(chatHttpError(res.status, await res.json().catch(() => null)));
         if (!res.body) throw new ChatError('protocol');
