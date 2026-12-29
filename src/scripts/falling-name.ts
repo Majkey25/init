@@ -198,8 +198,11 @@ function createScene(title: HTMLElement, name: string, canvas: HTMLCanvasElement
         accumulated -= step;
       }
     }
-    draw();
-    if (returning || pieces.some((p) => !p.body.isSleeping && !p.body.isStatic)) wake();
+    const moving = returning || pieces.some((p) => !p.body.isSleeping && !p.body.isStatic);
+    // Keep a viewport of headroom for fast reversals. Always draw the final
+    // pose, even when the letters settle while the hero is far offscreen.
+    if (!moving || scrollY <= floor + innerHeight) draw();
+    if (moving) wake();
     else pause();
   };
   function wake() {
@@ -362,12 +365,13 @@ export async function fallingName(title: HTMLElement, signal: AbortSignal) {
   if (signal.aborted) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: ReturnType<typeof createScene> | undefined;
+  let measured = false;
   const clear = () => {
     scene?.dispose();
     scene = undefined;
   };
   const scroll = () => {
-    if (motion.matches || document.hidden) return;
+    if (!measured || motion.matches || document.hidden) return;
     if (scrollY <= 18) scene?.setReturning(true);
     else if (scrollY > 40) {
       scene ??= createScene(title, name, canvas);
@@ -376,6 +380,9 @@ export async function fallingName(title: HTMLElement, signal: AbortSignal) {
   };
   const hero = title.closest('.hero')!;
   const resize = new ResizeObserver((entries) => {
+    // Let the first observation build the scene. A scroll can arrive first
+    // and would otherwise build a second physics world in the same frame.
+    measured = true;
     // At the maximum hero width only the outer walls and page margins move.
     if (
       scene?.width === document.body.clientWidth &&

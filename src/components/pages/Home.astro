@@ -277,21 +277,24 @@ const pages = [
     let pinned = false;
     let start = 0;
     let travel = 0;
-    let frame = 0;
     let position = 0;
+    const scrollTimeline =
+      CSS.supports('animation-timeline: scroll(root)') && CSS.supports('animation-range: 1px 2px');
     const syncControls = () => {
       if (!reel) return;
       const offset = pinned ? position : reel.scrollLeft;
       buttons.forEach((button) => {
-        button.disabled = Number(button.dataset.workStep) < 0 ? offset <= 1 : offset >= travel - 1;
+        const disabled = Number(button.dataset.workStep) < 0 ? offset <= 1 : offset >= travel - 1;
+        if (button.disabled !== disabled) button.disabled = disabled;
       });
     };
     reel?.addEventListener('scroll', syncControls, { passive: true });
-    const update = () => {
-      frame = 0;
+    const update = (measuring = false) => {
       if (pinned && reel) {
-        position = Math.max(0, Math.min(travel, scrollY - start));
-        reel.style.transform = `translate3d(${-position}px, 0, 0)`;
+        const next = Math.max(0, Math.min(travel, scrollY - start));
+        if (!measuring && next === position) return;
+        if (!scrollTimeline) reel.style.transform = `translate3d(${-next}px, 0, 0)`;
+        position = next;
       }
       syncControls();
     };
@@ -318,17 +321,22 @@ const pages = [
       showcase.style.setProperty('--work-top', `${top}px`);
       showcase.classList.toggle('is-pinned', pinned);
       showcase.style.height = pinned ? `${height + padding + travel}px` : '';
-      if (pinned) reel.scrollLeft = 0;
-      else {
+      if (pinned) {
+        reel.scrollLeft = 0;
+        if (scrollTimeline) {
+          reel.style.setProperty('--reel-end', `${-travel}px`);
+          reel.style.animationRange = `${start}px ${start + travel}px`;
+        }
+      } else {
         reel.style.removeProperty('transform');
         if (wasPinned) reel.scrollLeft = position;
       }
-      update();
+      update(true);
     };
     addEventListener(
       'scroll',
       () => {
-        if (pinned && !frame) frame = requestAnimationFrame(update);
+        if (pinned) update();
       },
       { passive: true, signal },
     );
@@ -393,7 +401,6 @@ const pages = [
     return () => {
       panels.disconnect();
       observer.disconnect();
-      cancelAnimationFrame(frame);
     };
   });
 </script>
@@ -616,6 +623,23 @@ const pages = [
     scroll-snap-type: none;
     scrollbar-width: none;
     will-change: transform;
+  }
+  /* Let scrolling move the strip even while the main thread is busy. */
+  @supports (animation-timeline: scroll(root)) and (animation-range: 1px 2px) {
+    .work-showcase.is-pinned .work-reel {
+      /* Keep the minifier from folding the timeline into the animation shorthand. */
+      --reel-timeline: scroll(root);
+      animation: reel-scroll linear both;
+      animation-timeline: var(--reel-timeline);
+    }
+  }
+  @keyframes reel-scroll {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(var(--reel-end), 0, 0);
+    }
   }
   .work-reel {
     /* Keep room for headings and links so the pinned gallery fits the viewport. */

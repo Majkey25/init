@@ -281,8 +281,13 @@ body {
 .page-backdrop canvas {
   display: block;
   width: 100%;
-  /* The dot field keeps a small buffer on both sides of the viewport. */
-  height: calc(100lvh - 4rem + 576px);
+  height: calc(100lvh - 4rem);
+}
+
+.page-backdrop canvas + canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 [data-theme='matrix'] .page-backdrop {
