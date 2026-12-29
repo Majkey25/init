@@ -65,16 +65,26 @@ export function traceSignal(
     for (let i = 0; i <= cols; i++) {
       const u = i / cols;
       const s = u * tau;
-      const harmonic =
-        Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
-        Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
-        0.21 * offset;
-      const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
-      const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
-      const reflection =
-        0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
-        0.28 * Math.cos(4 * s + offset + phase);
-      const wave = strings * harmonic + pulse * beat + echo * reflection;
+      // Blends can retain tiny weights. Skip only exact zeros.
+      let wave = 0;
+      if (strings !== 0) {
+        const harmonic =
+          Math.sin(s * 1.65 + offset * 1.12 - phase + 0.12) * 0.63 +
+          Math.sin(s * 3.1 - offset * 0.68 - phase + 0.45) * 0.26 +
+          0.21 * offset;
+        wave = strings * harmonic;
+      }
+      if (pulse !== 0) {
+        const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
+        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
+        wave += pulse * beat;
+      }
+      if (echo !== 0) {
+        const reflection =
+          0.73 * Math.sin(2 * s + phase + offset * 2.7) * Math.sin(s * 0.5) +
+          0.28 * Math.cos(4 * s + offset + phase);
+        wave += echo * reflection;
+      }
       const y = height * (0.5 + amplitude * wave + bends[i]!);
       edge[i] = Math.min(edge[i]!, y);
       ctx.lineTo(width * u, y);
