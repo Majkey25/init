@@ -53,6 +53,12 @@ test('JPEG, PNG and WebP data URLs within the limits are accepted', () => {
   assert.ok(isImage(dataUrl('image/webp', webp('VP8X', 2048, 2048))));
 });
 
+test('images allow nonzero base64 pad bits but require complete padding', () => {
+  const url = dataUrl('image/png', png(10, 10));
+  for (const suffix of ['AA==', 'AB==', 'AAA=', 'AAB=']) assert.ok(isImage(url + suffix));
+  for (const suffix of ['AA=', 'AAA', 'A===']) assert.equal(isImage(url + suffix), false);
+});
+
 test('remote URLs, other types, mismatched bytes and broken headers are refused', () => {
   const refused = [
     'https://example.com/a.png',
@@ -84,5 +90,7 @@ test('images over the pixel or byte limit are refused', () => {
   assert.equal(isImage(dataUrl('image/jpeg', jpeg(10, 4096))), false);
   assert.equal(isImage(dataUrl('image/webp', webp('VP8X', 10, 2049))), false);
   const big = Buffer.concat([png(10, 10), Buffer.alloc(MAX_IMAGE_BYTES)]);
+  assert.ok(isImage(dataUrl('image/png', big.subarray(0, MAX_IMAGE_BYTES))));
+  assert.equal(isImage(dataUrl('image/png', big.subarray(0, MAX_IMAGE_BYTES + 1))), false);
   assert.equal(isImage(dataUrl('image/png', big)), false);
 });
