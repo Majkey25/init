@@ -28,7 +28,7 @@
     "astro": "^7.5.3",
     "js-yaml": "^5.5.0",
     "matter-js": "^0.20.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
