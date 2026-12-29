@@ -61,6 +61,7 @@ function zip(
 }
 
 test('allowed UTF-8 text, PDF and matching OpenXML documents pass', () => {
+  for (const text of ['f', 'fo', 'foo']) assert(isChatFile(file('note.txt', text)));
   for (const extension of ['txt', 'md', 'csv', 'json', 'yaml', 'yml', 'log'])
     assert(isChatFile(file(`Příloha.${extension}`, 'Žluťoučký kůň\n\tText.')));
   assert(isChatFile(file('CV.PDF', '%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n')));
@@ -96,6 +97,7 @@ test('unsupported, disguised, empty and noncanonical data are rejected without t
     file('wrong.txt', 'hello', 'application/json'),
     { ...valid, file_data: 'data:text/plain;base64,Zg=' },
     { ...valid, file_data: 'data:text/plain;base64,Zh==' },
+    { ...valid, file_data: 'data:text/plain;base64,Zm9=' },
     { ...valid, file_data: 'data:text/plain;base64,aGVs\nbG8=' },
     { ...valid, file_data: 'https://example.com/file.txt' },
   ])

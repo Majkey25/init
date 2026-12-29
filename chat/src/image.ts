@@ -1,6 +1,8 @@
 // Images a visitor attaches: base64 data URLs only, checked byte by byte. The browser re-encodes
 // them first; these checks hold for any client.
 
+import { decodeBase64 } from '../../src/chat-file.ts';
+
 export const MAX_IMAGE_BYTES = 1536 * 1024;
 /** Bounds the model's image tokens whatever the model's resizing rules are. */
 export const MAX_IMAGE_SIDE = 2048;
@@ -58,7 +60,7 @@ export function isImage(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 64 + (MAX_IMAGE_BYTES * 4) / 3) return false;
   const [, type, data] = DATA_URL.exec(value) ?? [];
   if (!type || !data || data.length % 4) return false;
-  const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+  const bytes = decodeBase64(data, 'loose');
   if (bytes.byteLength > MAX_IMAGE_BYTES) return false;
   const size = imageSize(type, bytes);
   return !!size && size.every((side) => side >= 1 && side <= MAX_IMAGE_SIDE);

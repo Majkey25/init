@@ -23,6 +23,19 @@ const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
 const control = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
 const core = { docx: 'word/document.xml', xlsx: 'xl/workbook.xml', pptx: 'ppt/presentation.xml' };
 
+/** Callers check the alphabet and padding length. Only documents require zero pad bits. */
+export function decodeBase64(data: string, lastChunkHandling: 'strict' | 'loose'): Uint8Array {
+  if ('fromBase64' in Uint8Array && typeof Uint8Array.fromBase64 === 'function')
+    return Uint8Array.fromBase64(data, { lastChunkHandling });
+
+  const binary = atob(data);
+  if (lastChunkHandling === 'strict' && btoa(binary) !== data)
+    throw new SyntaxError('Noncanonical base64');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
 // Structural screening only: documents are never decompressed or executed here.
 function office(bytes: Uint8Array, required: string): boolean {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -129,12 +142,15 @@ export function isChatFile(value: unknown): value is ChatFile {
   if (!file_data.startsWith(prefix)) return false;
   const data = file_data.slice(prefix.length);
   if (!data || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return false;
+  const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+  if ((data.length / 4) * 3 - padding > limit) return false;
   try {
-    const binary = atob(data);
-    if (!binary.length || binary.length > limit || btoa(binary) !== data) return false;
-    if (extension === 'pdf')
+    if (extension === 'pdf') {
+      const binary = atob(data);
+      if (btoa(binary) !== data) return false;
       return /^%PDF-[12]\.\d/.test(binary) && /%%EOF[\t\n\r ]*$/.test(binary.slice(-1024));
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    }
+    const bytes = decodeBase64(data, 'strict');
     if (Object.hasOwn(core, extension)) return office(bytes, core[extension as keyof typeof core]);
     return !control.test(decoder.decode(bytes));
   } catch {
