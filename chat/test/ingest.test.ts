@@ -527,19 +527,28 @@ test('the full public GitHub corpus and site are covered within three bounded re
   const documents = new Set(DOCUMENTS);
   assert.equal(documents.size, 45);
   for (const url of documents) assert.equal(ownerUrl(url), url);
+  const sources = new Set([...documents, ...site.sitemapUrls]);
+  const digest = t.mock.method(crypto.subtle, 'digest');
   const visited = new Set<string>();
   for (let run = 0; run < 3; run++) {
     clock.mock.mockImplementation(() => run * 21_600_000);
     site.requests.length = 0;
+    digest.mock.resetCalls();
     const report = await ingest(bindings(index));
+    const fetched = site.requests.filter((url) => sources.has(url)).length;
     assert.equal(report.failed, 0);
-    assert(report.skipped > 0);
+    assert.equal(report.complete, false);
+    assert.equal(report.skipped, sources.size - fetched);
+    assert.equal(
+      digest.mock.callCount(),
+      2 * fetched,
+      'Only fetched sources need URL and content hashes',
+    );
     assert(site.requests.length <= 45);
     for (const url of site.requests) visited.add(url);
   }
-  for (const url of [...documents, ...site.sitemapUrls])
-    assert(visited.has(url), `Source was not reached: ${url}`);
-  assert.equal(index.items.size, documents.size + site.sitemapUrls.length);
+  for (const url of sources) assert(visited.has(url), `Source was not reached: ${url}`);
+  assert.equal(index.items.size, sources.size);
 });
 
 test('streamed size limits cancel documents, robots and sitemaps before full allocation', async (t) => {
