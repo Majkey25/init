@@ -58,9 +58,12 @@ by hand ──▶ owner-cv-page-1.md + owner-cv-page-2.md ──▶ AI Search (t
   `sources` (sent again with the web results appended; the last list is the complete one),
   `delta`, then `suggestions` (`{ "questions": ["…", "…", "…"] }`) and `done`, or `error`.
   Provider safety refusals may omit suggestions. Citations `[S1]`…`[S10]` refer to the last `sources` list.
-  Indexed sources include the same text given to the assistant, at most 6,000 characters, and up to ten owned HTTPS
-  links found in their capped text. The same links go to the model and browser. Direct links must
-  match a supplied destination or internal navigation; model-written URLs do not extend this list.
+  By default, indexed sources include the text given to the assistant (up to 6,000 characters)
+  and up to ten owned HTTPS links found in that text. Evaluations use this default.
+  The site posts to `/api/chat?sources=compact` to omit `excerpt` for sources with a URL in
+  both lists. File sources (`url: null`) keep their excerpts. Links and model input stay the same.
+  Direct links must match a supplied destination or internal navigation. URLs written by the
+  model do not extend this list.
   Relative and escaped body links are skipped. Live-search summaries get no excerpt or extra links.
 - One structured model response streams the answer first and returns zero to three useful follow-up
   questions, without another generation call. Closing replies need no suggestions. Only the latest

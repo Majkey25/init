@@ -1344,7 +1344,7 @@ const runtime = cs
         const token = await this.#session(signal, fresh);
         signal.throwIfAborted();
         this.#status.textContent = this.#text.searching;
-        const res = await fetch(`${this.#api}/chat`, {
+        const res = await fetch(`${this.#api}/chat?sources=compact`, {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
