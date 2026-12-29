@@ -227,7 +227,7 @@ class AnswerText {
       chunk = this.raw.slice(prefix[0].length);
     }
     let text = '';
-    for (let i = 0; i < chunk.length; ) {
+    for (let i = 0; i < chunk.length;) {
       const char = chunk[i]!;
       if (char === '"') {
         this.closed = true;
