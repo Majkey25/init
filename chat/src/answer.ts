@@ -207,47 +207,57 @@ type StreamEvent = {
 class AnswerText {
   raw = '';
   answer = '';
-  position = 0;
-  sent = 0;
+  started = false;
+  pendingEscape = '';
+  highSurrogate = '';
   closed = false;
 
   push(delta: string): string {
     if (this.raw.length + delta.length > MAX_STRUCTURED_CHARS) throw new UpstreamError('protocol');
     this.raw += delta;
-    if (!this.position) {
+    if (this.closed) return '';
+
+    // After the prefix, scan only new input to avoid flattening the growing JSON string.
+    let chunk = this.pendingEscape + delta;
+    this.pendingEscape = '';
+    if (!this.started) {
       const prefix = /^\s*\{\s*"answer"\s*:\s*"/.exec(this.raw);
       if (!prefix) return '';
-      this.position = prefix[0].length;
+      this.started = true;
+      chunk = this.raw.slice(prefix[0].length);
     }
     let text = '';
-    while (!this.closed && this.position < this.raw.length) {
-      const char = this.raw[this.position]!;
+    for (let i = 0; i < chunk.length;) {
+      const char = chunk[i]!;
       if (char === '"') {
         this.closed = true;
         break;
       }
       if (char === '\\') {
-        const end = this.position + (this.raw[this.position + 1] === 'u' ? 6 : 2);
-        if (end > this.raw.length) break;
+        const end = i + (chunk[i + 1] === 'u' ? 6 : 2);
+        if (end > chunk.length) {
+          this.pendingEscape = chunk.slice(i);
+          break;
+        }
         try {
-          text += JSON.parse(`"${this.raw.slice(this.position, end)}"`) as string;
+          text += JSON.parse(`"${chunk.slice(i, end)}"`) as string;
         } catch {
           throw new UpstreamError('protocol');
         }
-        this.position = end;
+        i = end;
       } else {
         if (char < ' ') throw new UpstreamError('protocol');
         text += char;
-        this.position++;
+        i++;
       }
     }
     this.answer += text;
     if (this.answer.length > MAX_ANSWER_CHARS) throw new UpstreamError('protocol');
     // A Unicode escape or provider delta may split a surrogate pair between chunks.
-    const end = /[\uD800-\uDBFF]$/.test(this.answer) ? this.answer.length - 1 : this.answer.length;
-    const ready = this.answer.slice(this.sent, end);
+    const pending = this.highSurrogate + text;
+    this.highSurrogate = /[\uD800-\uDBFF]$/.test(pending) ? pending.slice(-1) : '';
+    const ready = this.highSurrogate ? pending.slice(0, -1) : pending;
     if (!ready.isWellFormed()) throw new UpstreamError('protocol');
-    this.sent = end;
     return ready;
   }
 
