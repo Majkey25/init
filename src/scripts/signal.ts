@@ -16,6 +16,19 @@ export function watchSignalEdge(canvas: HTMLCanvasElement, update: (edge: Float3
 
 type Blend = [number, number, number];
 
+// The pulse envelope depends only on the column count. Keep the last size at full precision.
+let cachedEnvelope: Float64Array | undefined;
+function pulseEnvelope(cols: number) {
+  if (cachedEnvelope?.length === cols + 1) return cachedEnvelope;
+  const envelope = new Float64Array(cols + 1);
+  for (let i = 0; i <= cols; i++) {
+    const u = i / cols;
+    envelope[i] = Math.exp(-((u - 0.49) ** 2) * 14);
+  }
+  cachedEnvelope = envelope;
+  return envelope;
+}
+
 export function traceSignal(
   ctx: Pick<
     CanvasRenderingContext2D,
@@ -42,6 +55,7 @@ export function traceSignal(
   const [strings, pulse, echo] = weights;
   const rows = width < 600 ? 48 : 76;
   const cols = edge.length - 1;
+  const envelope = pulse === 0 ? null : pulseEnvelope(cols);
   const burst = kick * 0.28;
   const phase = 2.4 * start + burst;
   // Reserve room for the largest possible wave in the current blend.
@@ -74,9 +88,8 @@ export function traceSignal(
           0.21 * offset;
         wave = strings * harmonic;
       }
-      if (pulse !== 0) {
-        const envelope = Math.exp(-((u - 0.49) ** 2) * 14);
-        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope + 0.16 * offset;
+      if (envelope) {
+        const beat = Math.sin(s * 3.2 - offset * 0.88 + phase) * envelope[i]! + 0.16 * offset;
         wave += pulse * beat;
       }
       if (echo !== 0) {
