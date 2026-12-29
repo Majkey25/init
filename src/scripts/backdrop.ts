@@ -161,8 +161,8 @@ function startDots(canvas: HTMLCanvasElement, color: string) {
       const strip = strips[i % strips.length]!;
       if (!force && strip.top === i * stride) continue;
       strip.top = i * stride;
-      if (page) strip.ctx.canvas.style.top = `${strip.top}px`;
       const { canvas: surface } = strip.ctx;
+      if (page) surface.style.transform = `translateY(${strip.top}px)`;
       strip.ctx.setTransform(
         surface.width / width,
         0,
