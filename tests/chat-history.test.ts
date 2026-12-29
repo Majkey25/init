@@ -584,6 +584,35 @@ test('stored citations cannot activate unsafe URLs and private-file excerpts rem
   );
 });
 
+test('history parses repeated canonical URLs once per operation', (t) => {
+  const url = 'https://example.org/project/';
+  const link = 'https://example.org/code';
+  const sources = [{ id: 'S1', title: 'Project', url, links: [link, url, link] }];
+  const answer: ChatTurn = { role: 'assistant', content: 'Answer [S1]', sources };
+  const active = thread('a', now, true, [answer, answer]);
+  const threads = [active, thread('b', now, true, [answer])];
+  const raw = JSON.stringify({ version: 3, activeId: 'a', threads });
+  const urls = t.mock.method(globalThis, 'URL');
+  assert.equal(writeThreads(threads, 'a', true, now), raw);
+  assert.equal(urls.mock.callCount(), 2);
+  const update = updateThreads(threads, active, raw, 'save', now);
+  assert.equal(update.local, raw);
+  assert.equal(urls.mock.callCount(), 4);
+  assert.equal(update.session(), raw);
+  assert.equal(urls.mock.callCount(), 6);
+});
+
+test('normalizing a source URL never makes its original spelling a valid link', () => {
+  const url = 'https://EXAMPLE.org:443';
+  const canonical = 'https://example.org/';
+  const source = { id: 'S1', title: 'Project', url };
+  const sources = [source, { ...source, links: [url] }, { ...source, links: [canonical] }];
+  assert.deepEqual(chatSources(sources), [
+    { ...source, url: canonical },
+    { ...source, url: canonical, links: [canonical] },
+  ]);
+});
+
 test('saved citations still match the scanner and weather images after the rename', () => {
   for (const [former, current] of [
     ['seliascan', 'scanglint'],
