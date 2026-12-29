@@ -339,14 +339,14 @@ export async function ingest(env: Pick<Env, 'AI_SEARCH' | 'ASSETS'>) {
   // Move the sweep by one page too, so redirect-heavy batches cannot always miss the same ends.
   const offset = ((run % batches) * batchSize + Math.floor(run / batches)) % queue.length;
   for (let step = 0; step < queue.length; step++) {
+    if (budget <= 0) {
+      // Partial crawls skip stale-item cleanup, so the remaining IDs are never needed.
+      report.skipped += queue.length - step;
+      complete = false;
+      break;
+    }
     const url = queue[(offset + step) % queue.length]!;
     const id = (await hex(url)).slice(0, 16);
-    if (budget <= 0) {
-      report.skipped++;
-      complete = false;
-      if (existing.has(id)) keep.add(id);
-      continue;
-    }
     // A body that times out mid-download throws; it counts as a failed fetch.
     const doc = await fetchDoc(url).catch(() => 'failed' as const);
     if (doc === 'failed') {
