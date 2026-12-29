@@ -325,7 +325,7 @@ const runtime = cs
     networkFailure,
     type ChatErrorCode,
   } from '../chat-errors';
-  import { readChatStream } from '../chat-stream';
+  import { createMarkdownStream, readChatStream } from '../chat-stream';
   type Session = { token: string; expires: number };
   type Runtime = Record<
     | 'sources'
@@ -1107,13 +1107,14 @@ const runtime = cs
     }
 
     /** Renders an assistant answer, its cited sources and the copy action. */
-    #fill(item: HTMLElement, turn: Stored, streaming = false) {
+    #fill(item: HTMLElement, turn: Stored, stream?: ReturnType<typeof createMarkdownStream>) {
       const following = this.#log.scrollHeight - this.#log.scrollTop - this.#log.clientHeight < 120;
       const sources = turn.sources ?? [];
       const body = item.querySelector<HTMLElement>('.msg__body')!;
-      body.replaceChildren(...markdown(turn.content, sources));
-      item.classList.toggle('is-streaming', streaming);
-      if (streaming) {
+      if (stream) stream(body, turn.content, sources);
+      else body.replaceChildren(...markdown(turn.content, sources));
+      item.classList.toggle('is-streaming', !!stream);
+      if (stream) {
         if (following) this.#log.scrollTop = this.#log.scrollHeight;
         return;
       }
@@ -1368,11 +1369,12 @@ const runtime = cs
       dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
       item.querySelector('.msg__body')!.append(dots);
       this.#status.textContent = this.#text.verifying;
+      const stream = createMarkdownStream(markdown);
       let frame = 0;
       const paint = () => {
         frame = 0;
         if (this.#busy !== controller) return;
-        this.#fill(item, turn, true);
+        this.#fill(item, turn, stream);
       };
       // A reset or a newer answer replaced this one; it must not touch the conversation.
       const stale = () => this.#busy !== controller;
