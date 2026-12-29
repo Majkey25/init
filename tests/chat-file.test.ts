@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deflateRawSync } from 'node:zlib';
+import { crc32, deflateRawSync } from 'node:zlib';
 import { FILE_TYPES, isChatFile, MAX_FILE_BYTES, MAX_TEXT_FILE_BYTES } from '../src/chat-file.ts';
 
 const file = (filename: string, data: string | Uint8Array, mime?: string) => ({
@@ -8,24 +8,20 @@ const file = (filename: string, data: string | Uint8Array, mime?: string) => ({
   file_data: `data:${mime ?? FILE_TYPES[filename.split('.').at(-1)!.toLowerCase() as keyof typeof FILE_TYPES]};base64,${Buffer.from(data).toString('base64')}`,
 });
 
-/** Small real stored ZIP entries, with matching local/central headers and CRCs. */
+/** Real ZIP entries with matching local/central headers and CRCs. */
 function zip(
   names: string[],
-  options: { flags?: number; expanded?: number; deflate?: boolean } = {},
+  options: { flags?: number; expanded?: number; deflate?: boolean; padding?: number } = {},
 ) {
   const locals: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
   for (const name of names) {
     const filename = Buffer.from(name);
-    const body = Buffer.from('<?xml version="1.0"?><root/>');
+    const padding = name === '[Content_Types].xml' ? (options.padding ?? 0) : 0;
+    const body = Buffer.from('<?xml version="1.0"?><root/>' + ' '.repeat(padding));
     const packed = options.deflate ? deflateRawSync(body) : body;
-    let crc = 0xffffffff;
-    for (const byte of body) {
-      crc ^= byte;
-      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-    }
-    crc = (crc ^ 0xffffffff) >>> 0;
+    const crc = crc32(body);
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50);
     local.writeUInt16LE(20, 4);
@@ -94,6 +90,8 @@ test('unsupported, disguised, empty and noncanonical data are rejected without t
     file('note.txt', '', 'text/plain'),
     file('fake.pdf', 'not a PDF'),
     file('truncated.pdf', '%PDF-1.7\nno EOF'),
+    // The same bytes as "%PDF-1.7\n%%EOF" with nonzero pad bits.
+    { filename: 'brief.pdf', file_data: 'data:application/pdf;base64,JVBERi0xLjcKJSVFT0Z=' },
     file('wrong.txt', 'hello', 'application/json'),
     { ...valid, file_data: 'data:text/plain;base64,Zg=' },
     { ...valid, file_data: 'data:text/plain;base64,Zh==' },
@@ -104,7 +102,7 @@ test('unsupported, disguised, empty and noncanonical data are rejected without t
     assert.equal(isChatFile(value), false);
 });
 
-test('filenames, UTF-8, binary controls and byte limits are enforced', () => {
+test('filenames, UTF-8 and binary controls are enforced', () => {
   for (const filename of [
     '../note.txt',
     'C:\\note.txt',
@@ -116,12 +114,18 @@ test('filenames, UTF-8, binary controls and byte limits are enforced', () => {
     assert.equal(isChatFile(file(filename, 'text')), false);
   for (const bytes of [Uint8Array.of(0xff, 0xfe), Uint8Array.of(65, 0, 66), Uint8Array.of(27, 65)])
     assert.equal(isChatFile(file('binary.txt', bytes)), false);
+});
+
+test('files at the byte limit pass, but one more byte with the same base64 length fails', () => {
   assert(isChatFile(file('limit.txt', 'x'.repeat(MAX_TEXT_FILE_BYTES))));
   assert.equal(isChatFile(file('large.txt', 'x'.repeat(MAX_TEXT_FILE_BYTES + 1))), false);
-  assert.equal(
-    isChatFile(file('large.pdf', '%PDF-1.7\n' + 'x'.repeat(MAX_FILE_BYTES) + '%%EOF')),
-    false,
-  );
+  const pdf = '%PDF-1.7\n'.padEnd(MAX_FILE_BYTES - 5, ' ') + '%%EOF';
+  assert(isChatFile(file('limit.pdf', pdf)));
+  assert.equal(isChatFile(file('large.pdf', pdf + '\n')), false);
+  const names = ['[Content_Types].xml', 'word/document.xml'];
+  const padding = MAX_FILE_BYTES - zip(names).length;
+  assert(isChatFile(file('limit.docx', zip(names, { padding }))));
+  assert.equal(isChatFile(file('large.docx', zip(names, { padding: padding + 1 }))), false);
 });
 
 test('OpenXML rejects wrong subtype, macros, encrypted and unsafe ZIP entries', () => {

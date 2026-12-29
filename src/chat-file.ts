@@ -23,14 +23,14 @@ const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
 const control = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
 const core = { docx: 'word/document.xml', xlsx: 'xl/workbook.xml', pptx: 'ppt/presentation.xml' };
 
-/** Callers check the alphabet and padding length. Only documents require zero pad bits. */
-export function decodeBase64(data: string, lastChunkHandling: 'strict' | 'loose'): Uint8Array {
+/** Only documents require zero pad bits. Return null if native decoding is unavailable. */
+export function nativeBase64(data: string, mode: 'strict' | 'loose'): Uint8Array | null {
   if ('fromBase64' in Uint8Array && typeof Uint8Array.fromBase64 === 'function')
-    return Uint8Array.fromBase64(data, { lastChunkHandling });
+    return Uint8Array.fromBase64(data, { lastChunkHandling: mode });
+  return null;
+}
 
-  const binary = atob(data);
-  if (lastChunkHandling === 'strict' && btoa(binary) !== data)
-    throw new SyntaxError('Noncanonical base64');
+export function binaryBytes(binary: string) {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
@@ -142,15 +142,17 @@ export function isChatFile(value: unknown): value is ChatFile {
   if (!file_data.startsWith(prefix)) return false;
   const data = file_data.slice(prefix.length);
   if (!data || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return false;
-  const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
-  if ((data.length / 4) * 3 - padding > limit) return false;
   try {
-    if (extension === 'pdf') {
+    let bytes = extension === 'pdf' ? null : nativeBase64(data, 'strict');
+    if (bytes) {
+      if (!bytes.length || bytes.length > limit) return false;
+    } else {
       const binary = atob(data);
-      if (btoa(binary) !== data) return false;
-      return /^%PDF-[12]\.\d/.test(binary) && /%%EOF[\t\n\r ]*$/.test(binary.slice(-1024));
+      if (!binary.length || binary.length > limit || btoa(binary) !== data) return false;
+      if (extension === 'pdf')
+        return /^%PDF-[12]\.\d/.test(binary) && /%%EOF[\t\n\r ]*$/.test(binary.slice(-1024));
+      bytes = binaryBytes(binary);
     }
-    const bytes = decodeBase64(data, 'strict');
     if (Object.hasOwn(core, extension)) return office(bytes, core[extension as keyof typeof core]);
     return !control.test(decoder.decode(bytes));
   } catch {

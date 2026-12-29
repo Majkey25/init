@@ -58,6 +58,8 @@ jobs:
         run: python -B scripts/check_sitemap.py dist
       - run: npm run test:contacts
       - run: npm run test:chat
+      # Node 24 uses the fallback by default. Also run both validators with native decoding.
+      - run: node --js-base-64 --test tests/chat-file.test.ts chat/test/image.test.ts
       # Lighthouse on the built site; fails on accessibility, SEO or best-practice regressions
       # and on a performance score below 0.8 (shared runners are noisy, so the bar sits lower).
       - run: npm run lighthouse
