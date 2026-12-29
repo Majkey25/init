@@ -63,14 +63,50 @@ test('a stopped, dropped or failed stream never completes a partial answer', asy
   }
 });
 
-test('streaming reuses completed blocks but always repaints the block with the caret', () => {
+function streamBody() {
   const children: Node[] = [];
+  const interaction = { focus: false, pressed: false, caret: false, crossing: false };
   const body = {
+    ownerDocument: {
+      get activeElement() {
+        return interaction.focus ? children[0] : null;
+      },
+      getSelection: () => ({
+        isCollapsed: !interaction.crossing,
+        anchorNode: interaction.caret ? children[0] : null,
+        rangeCount: interaction.caret || interaction.crossing ? 1 : 0,
+        getRangeAt: () => ({
+          intersectsNode: (node: Node) => node === body && interaction.crossing,
+        }),
+      }),
+    },
+    contains: (node: Node) => children.includes(node),
+    matches: (selector: string) => selector === ':active' && interaction.pressed,
     childNodes: children,
     lastChild: { remove: () => children.pop() },
     append: (...nodes: Node[]) => children.push(...nodes),
     replaceChildren: (...nodes: Node[]) => children.splice(0, children.length, ...nodes),
   } as unknown as HTMLElement;
+  return { body, children, interaction };
+}
+
+test('streaming replaces the whole reply during focus, presses and text selection', () => {
+  for (const kind of ['focus', 'pressed', 'caret', 'crossing'] as const) {
+    const { body, children, interaction } = streamBody();
+    const paint = createMarkdownStream((text) => [{ textContent: text } as Node]);
+    const sources = [{ id: 'S1', title: 'Docs', url: null }];
+    paint(body, 'First [S1]\n\nNext', sources);
+    const first = children[0];
+    interaction[kind] = true;
+    const reply = 'First [S1]\n\nNext word';
+    paint(body, reply, sources);
+    assert.notEqual(children[0], first, kind);
+    assert.equal(children[0]?.textContent, reply, kind);
+  }
+});
+
+test('streaming reuses completed blocks but always repaints the block with the caret', () => {
+  const { body, children } = streamBody();
   const parsed: string[] = [];
   const paint = createMarkdownStream((text) => {
     parsed.push(text);

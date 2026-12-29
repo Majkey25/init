@@ -1,6 +1,20 @@
 import { ChatError, networkFailure } from './chat-errors.ts';
 import type { ChatSource } from './chat-history.ts';
 
+// Retaining nodes would also retain focus, a pressed link or a selection across paints.
+function hasInteraction(body: HTMLElement) {
+  const doc = body.ownerDocument;
+  if (body.contains(doc.activeElement) || body.matches(':active')) return true;
+  const selection = doc.getSelection();
+  if (!selection) return false;
+  const { rangeCount } = selection;
+  if (rangeCount === 1 && selection.isCollapsed) return body.contains(selection.anchorNode);
+  for (let i = 0; i < rangeCount; i++) {
+    if (selection.getRangeAt(i).intersectsNode(body)) return true;
+  }
+  return false;
+}
+
 /** Reuse completed blocks for one streaming answer. Each sources event replaces the array. */
 export function createMarkdownStream(markdown: (text: string, sources: ChatSource[]) => Node[]) {
   let prefix = '';
@@ -11,7 +25,7 @@ export function createMarkdownStream(markdown: (text: string, sources: ChatSourc
     // Outside code fences a blank line ends both lists and paragraphs. Keep the last
     // visible block in the tail so each paint still recreates the streaming caret.
     const split = text.includes('```') ? -1 : text.trimEnd().lastIndexOf('\n\n');
-    const complete = split < 0 ? '' : text.slice(0, split + 2);
+    const complete = split < 0 || hasInteraction(body) ? '' : text.slice(0, split + 2);
     if (sources !== previousSources || !complete.startsWith(prefix)) {
       prefix = '';
       kept = 0;
