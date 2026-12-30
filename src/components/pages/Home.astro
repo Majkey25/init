@@ -80,7 +80,8 @@ const pages = [
       <p class="contributions">
         {cs ? 'Přispívám do open source' : 'Open source contributor'} ·{' '}
         <a href={href('about/#open-source')}>
-          <strong>{openSource.merged}+</strong> {cs ? 'přijatých PR' : 'merged PRs'}
+          T3 Code, Oh My Zsh, Pipenv {cs ? 'a' : 'and'} {openSource.repositories - 3}{' '}
+          {cs ? 'dalších' : 'more'}
         </a>
       </p>
       <div class="hero__actions">
