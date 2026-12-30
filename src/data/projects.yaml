@@ -284,7 +284,7 @@
     - { label: Download, href: 'https://github.com/Majkey25/local-camera-wall/releases/latest' }
     - { label: Repository, href: 'https://github.com/Majkey25/local-camera-wall' }
 
-- name: Paste to Copy
+- name: Paste to Download
   cs:
     kind: Uložení obsahu schránky do souboru
     summary: Vložte snímek obrazovky, text nebo odkaz a prohlížeč jej uloží jako soubor. Obsah schránky zůstává na zařízení.
@@ -301,8 +301,8 @@
   result: I can save a screenshot or a note with a single paste. The clipboard contents stay on the device and the page keeps no history.
   as_of: Dec 2026
   links:
-    - { label: Open, href: 'https://majkey25.github.io/paste-to-copy/' }
-    - { label: Repository, href: 'https://github.com/Majkey25/paste-to-copy' }
+    - { label: Open, href: 'https://majkey25.github.io/paste-to-download/' }
+    - { label: Repository, href: 'https://github.com/Majkey25/paste-to-download' }
 
 - name: Project board
   cs:

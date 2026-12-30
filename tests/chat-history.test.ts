@@ -640,10 +640,11 @@ test('normalizing a source URL never makes its original spelling a valid link', 
   ]);
 });
 
-test('saved citations still match the scanner and weather images after the rename', () => {
+test('saved citations still match project images after a rename', () => {
   for (const [former, current] of [
     ['seliascan', 'scanglint'],
     ['selia-weather', 'rainreel'],
+    ['paste-to-copy', 'paste-to-download'],
   ]) {
     for (const locale of ['', '/cs']) {
       const url = 'https://init-chat.majkeylab.workers.dev' + locale + '/work/' + former + '/';

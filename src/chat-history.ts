@@ -56,6 +56,7 @@ function sourceUrl(value: unknown, canonicalUrls: Set<string>): string | null {
 const oldProjectPaths = new Map([
   ['/work/seliascan/', '/work/scanglint/'],
   ['/work/selia-weather/', '/work/rainreel/'],
+  ['/work/paste-to-copy/', '/work/paste-to-download/'],
 ]);
 
 export function projectImagePath(path: string): string {
