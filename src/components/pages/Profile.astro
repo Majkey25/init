@@ -12,7 +12,7 @@ import ContactForm from '../ContactForm.astro';
 import { certifications } from '../../data/certifications';
 import { oksystemWhen, seznam } from '../../data/career';
 import Base from '../../layouts/Base.astro';
-import { href as siteHref, mergedPullRequests, profile } from '../../site';
+import { href as siteHref, openSource, profile } from '../../site';
 import { ui, type Lang } from '../../i18n';
 
 interface Props {
@@ -22,10 +22,7 @@ interface Props {
 const { lang, page } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
-const contributions =
-  'https://github.com/search?q=author%3AMajkey25+is%3Apr+is%3Amerged+is%3Apublic+-user%3AMajkey25&type=pullrequests';
-const themes =
-  'https://github.com/SunkenInTime/t3-themes/pulls?q=is%3Apr+is%3Amerged+author%3AMajkey25';
+const { merged, repositories, themes, search, gallery } = openSource;
 const summary = {
   services: cs
     ? 'Pomůžu vám vybrat a otestovat model, propojit ho s vašimi daty a zaškolit tým.'
@@ -374,21 +371,25 @@ const skills = cs
         <p class="lead">
           {cs ? (
             <>
-              V 19 veřejných repozitářích jiných autorů přijali správci{' '}
-              <a href={contributions}>
-                <strong>{mergedPullRequests}+ mých pull requestů</strong>
-              </a>
-              . Z toho 211 změn patří do <a href={themes}>galerie motivů T3</a> a 44 do dalších 18
-              repozitářů.
+              Na GitHubu mám{' '}
+              <a href={search}>
+                <strong>{merged}+ přijatých pull requestů</strong>
+              </a>{' '}
+              v {repositories} veřejných repozitářích mimo svůj účet. Správci {repositories - 1}{' '}
+              projektů přijali {merged - themes} mých změn. Dalších {themes} sloučila
+              <a href={gallery}>galerie motivů T3</a> přes GitHub Actions.
             </>
           ) : (
             <>
-              Other projects have merged{' '}
-              <a href={contributions}>
-                <strong>{mergedPullRequests}+ of my pull requests</strong>
+              My{' '}
+              <a href={search}>
+                <strong>{merged}+ merged pull requests</strong>
               </a>{' '}
-              across 19 public repositories. That includes 211 changes to the{' '}
-              <a href={themes}>T3 theme gallery</a> and 44 across the other 18 repositories.
+              span
+              {repositories} public repositories outside my account. Maintainers merged
+              {merged - themes} across {repositories - 1} projects. The{' '}
+              <a href={gallery}>T3 theme gallery</a>
+              merged {themes} through GitHub Actions.
             </>
           )}
         </p>
@@ -396,20 +397,21 @@ const skills = cs
           {cs ? (
             <>
               V <a href="https://github.com/pingdotgg/t3code/pull/66574">T3 Code</a> jsem zrychlil
-              hledání ve starších konverzacích. Do{' '}
-              <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a> jsem přidal podporu
-              pro zápis not jako F♯4 a B♭3. V knihovně{' '}
+              hledání ve vlákně, když starší zprávy obsahují výpisy z terminálu s širokými mezerami
+              mezi sloupci. Do <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a>{' '}
+              jsem přidal podporu pro zápis not jako F♯4 a B♭3. V knihovně{' '}
               <a href="https://github.com/Borewit/music-metadata/pull/3131">music-metadata</a> jsem
               opravil výpočet délky některých nahrávek ve formátu AIFF.
             </>
           ) : (
             <>
-              I made <a href="https://github.com/pingdotgg/t3code/pull/66574">T3 Code</a> search
-              older conversations faster and taught{' '}
-              <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a> to read notes like
-              F♯4 and B♭3. In{' '}
-              <a href="https://github.com/Borewit/music-metadata/pull/3131">music-metadata</a>, I
-              fixed a bug that made some AIFF recordings report the wrong duration.
+              I sped up{' '}
+              <a href="https://github.com/pingdotgg/t3code/pull/66574">Find in Thread in T3 Code</a>
+              for older messages with wide gaps between columns of terminal output. I added support
+              for notes like F♯4 and B♭3 to{' '}
+              <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a> and fixed how{' '}
+              <a href="https://github.com/Borewit/music-metadata/pull/3131">music-metadata</a>
+              calculates the duration of some AIFF recordings.
             </>
           )}
         </p>

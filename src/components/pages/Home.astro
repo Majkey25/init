@@ -10,7 +10,7 @@ import Signal from '../Signal.astro';
 import Base from '../../layouts/Base.astro';
 import { getCases } from '../../cases';
 import { chat, starters } from '../../chat';
-import { href as siteHref, mergedPullRequests, slug } from '../../site';
+import { href as siteHref, openSource, slug } from '../../site';
 import { projectText, ui, type Lang } from '../../i18n';
 import { projectMedia } from '../../project-media';
 
@@ -76,10 +76,10 @@ const pages = [
         <span>Software Developer</span>
         <span>AI Product Manager</span>
       </p>
-      <p class="lead">
+      <p class="contributions">
         {cs ? 'Přispívám do open source' : 'Open source contributor'} ·{' '}
         <a href={href('about/#open-source')}>
-          <strong>{mergedPullRequests}+</strong> {cs ? 'přijatých PR' : 'merged PRs'}
+          <strong>{openSource.merged}+</strong> {cs ? 'přijatých PR' : 'merged PRs'}
         </a>
       </p>
       <div class="hero__actions">
@@ -508,6 +508,10 @@ const pages = [
     width: 1.1em;
     text-align: center;
     color: var(--accent);
+  }
+  .contributions a {
+    color: var(--accent);
+    white-space: nowrap;
   }
   .hero__actions {
     display: flex;
