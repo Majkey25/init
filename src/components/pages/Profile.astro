@@ -12,7 +12,7 @@ import ContactForm from '../ContactForm.astro';
 import { certifications } from '../../data/certifications';
 import { oksystemWhen, seznam } from '../../data/career';
 import Base from '../../layouts/Base.astro';
-import { openSource } from '../../data/open-source';
+import { contributions, inReview, openSource, otherProjects } from '../../data/open-source';
 import { href as siteHref, profile } from '../../site';
 import { ui, type Lang } from '../../i18n';
 
@@ -23,7 +23,7 @@ interface Props {
 const { lang, page } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
-const { merged, repositories, search } = openSource;
+const { merged, repositories, search, openSearch } = openSource;
 const summary = {
   services: cs
     ? 'Pomůžu vám vybrat a otestovat model, propojit ho s vašimi daty a zaškolit tým.'
@@ -112,50 +112,6 @@ const services = cs
     ];
 // Certifications and completed courses are labelled separately.
 const certificateCount = certifications.reduce((count, group) => count + group.list.length, 0);
-const contributions = [
-  {
-    project: 'T3 Code',
-    href: 'https://github.com/pingdotgg/t3code/pull/62974',
-    text: cs
-      ? 'Načtení starších zpráv v jednom dlouhém vlákně trvalo 24 sekund. Server při něm četl i výstupy nástrojů, které nikdo neotevřel. Teď je přeskočí.'
-      : 'Loading earlier messages in one long thread took 24 seconds. The server was reading tool output that nobody had opened. Now it skips it.',
-  },
-  {
-    project: 'TONE3000',
-    href: 'https://github.com/tone-3000/nam-a2-engine/pulls?q=is%3Apr+is%3Amerged+author%3AMajkey25',
-    text: cs
-      ? 'Engine A2 přehrává modely kytarových aparátů. Na mikrokontrolerech teď při startu provede asi 40× méně instrukcí. Zrychlil jsem ho i na Windows.'
-      : 'The A2 engine plays guitar amp models. On microcontrollers it now starts with about 40 times fewer instructions. I also made it faster on Windows.',
-  },
-  {
-    project: 'Oh My Zsh',
-    href: 'https://github.com/ohmyzsh/ohmyzsh/pull/14365',
-    text: cs
-      ? 'Když jste odinstalaci zrušili, výchozí shell už mohl být změněný. Skript se teď nejdřív zeptá.'
-      : 'If you cancelled the uninstall, your login shell could already have changed. The script now asks first.',
-  },
-  {
-    project: 'Pipenv',
-    href: 'https://github.com/pypa/pipenv/pull/7164',
-    text: cs
-      ? 'V prostředí s 600 nainstalovanými balíčky se příkaz pipenv sync zkrátil z 2,8 na 1,9 sekundy.'
-      : 'With 600 packages already installed, pipenv sync dropped from 2.8 to 1.9 seconds.',
-  },
-  {
-    project: 'smart_open',
-    href: 'https://github.com/piskvorky/smart_open/pull/1084',
-    text: cs
-      ? 'Čtení řádku o velikosti 4 MiB po malých částech se zkrátilo z 537 na 5 milisekund.'
-      : 'Reading a 4 MiB line in small pieces dropped from 537 to 5 milliseconds.',
-  },
-  {
-    project: 'music-metadata',
-    href: 'https://github.com/Borewit/music-metadata/pulls?q=is%3Apr+is%3Amerged+author%3AMajkey25',
-    text: cs
-      ? 'Opravil jsem výpočet délky některých nahrávek AIFF a čtení formátu WavPack. Zrychlil jsem také zpracování MP4 a AAC.'
-      : 'I fixed the duration of some AIFF recordings and a WavPack parsing bug. I also sped up MP4 and AAC parsing.',
-  },
-];
 const habits = cs
   ? [
       {
@@ -427,15 +383,74 @@ const skills = cs
           )}
         </p>
         <ul class="habits">
-          {contributions.map(({ project, href, text }) => (
+          {contributions.map(({ project, href, text, changes, more }) => (
             <li>
               <h3 class="habit__title">
                 <a href={href}>{project}</a>
               </h3>
-              <p class="muted">{text}</p>
+              <p class="muted">{text[lang]}</p>
+              {changes && (
+                <p class="muted">
+                  {changes.map((change, i) => (
+                    <Fragment>
+                      {i > 0 && ' · '}
+                      <a href={change.href}>{change[lang]}</a>
+                    </Fragment>
+                  ))}
+                  {more && (
+                    <Fragment>
+                      {' · '}
+                      <a href={href}>{cs ? 'a další' : 'and more'}</a>
+                    </Fragment>
+                  )}
+                </p>
+              )}
             </li>
           ))}
         </ul>
+        <div class="prose more-projects">
+          {cs ? (
+            <>
+              <p>
+                Do nástroje <a href={otherProjects.bat}>bat</a> jsem přidal zvýrazňování projektů v
+                F#, do knihovny <a href={otherProjects.tone}>Tone.js</a> zápis not se znaky ♯ a ♭ a
+                do aplikace <a href={otherProjects.argus}>Argus</a> historii sítě podle názvu
+                adaptéru. Úpravy mám i v projektech <a href={otherProjects.spacetime}>spacetime</a>,{' '}
+                <a href={otherProjects.didl}>python-didl-lite</a>,{' '}
+                <a href={otherProjects.morphe}>Morphe</a>, <a href={otherProjects.piko}>Piko</a> a v
+                dokumentaci <a href={otherProjects.imagemagick}>ImageMagick</a>.
+              </p>
+              <p>
+                Na schválení čekají <a href={openSearch}>návrhy pro mnoho dalších projektů</a>,
+                například <a href={inReview.excalidraw}>Excalidraw</a>,{' '}
+                <a href={inReview.whisper}>Whisper</a>, <a href={inReview.mermaid}>Mermaid</a>,{' '}
+                <a href={inReview.jq}>jq</a>, <a href={inReview.jest}>Jest</a>,{' '}
+                <a href={inReview.rollup}>Rollup</a> a{' '}
+                <a href={inReview.reactRouter}>React Router</a>.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                I added F# project highlighting to <a href={otherProjects.bat}>bat</a>, ♯ and ♭ note
+                names to <a href={otherProjects.tone}>Tone.js</a> and network history by adapter
+                name to <a href={otherProjects.argus}>Argus</a>. I also contributed to{' '}
+                <a href={otherProjects.spacetime}>spacetime</a>,{' '}
+                <a href={otherProjects.didl}>python-didl-lite</a>,{' '}
+                <a href={otherProjects.morphe}>Morphe</a>, <a href={otherProjects.piko}>Piko</a> and
+                the <a href={otherProjects.imagemagick}>ImageMagick</a> docs.
+              </p>
+              <p>
+                <a href={openSearch}>Proposals for many other projects</a> are waiting for review,
+                including <a href={inReview.excalidraw}>Excalidraw</a>,{' '}
+                <a href={inReview.whisper}>Whisper</a>, <a href={inReview.mermaid}>Mermaid</a>,{' '}
+                <a href={inReview.jq}>jq</a>, <a href={inReview.jest}>Jest</a>,{' '}
+                <a href={inReview.rollup}>Rollup</a> and{' '}
+                <a href={inReview.reactRouter}>React Router</a>.
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </section>
   )}
@@ -800,6 +815,11 @@ const skills = cs
 
   .more {
     margin-top: 1rem;
+  }
+
+  .more-projects {
+    max-width: 58ch;
+    margin-top: 2rem;
   }
 
   .habits,
