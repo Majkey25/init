@@ -10,7 +10,7 @@ import Signal from '../Signal.astro';
 import Base from '../../layouts/Base.astro';
 import { getCases } from '../../cases';
 import { chat, starters } from '../../chat';
-import { href as siteHref, slug } from '../../site';
+import { href as siteHref, mergedPullRequests, slug } from '../../site';
 import { projectText, ui, type Lang } from '../../i18n';
 import { projectMedia } from '../../project-media';
 
@@ -75,6 +75,12 @@ const pages = [
         <span>Full-Stack AI/ML Engineer</span>
         <span>Software Developer</span>
         <span>AI Product Manager</span>
+      </p>
+      <p class="lead">
+        {cs ? 'Přispívám do open source' : 'Open source contributor'} ·{' '}
+        <a href={href('about/#open-source')}>
+          <strong>{mergedPullRequests}+</strong> {cs ? 'přijatých PR' : 'merged PRs'}
+        </a>
       </p>
       <div class="hero__actions">
         <a class="action-link" href={href('work/')} data-glitch>

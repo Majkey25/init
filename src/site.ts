@@ -15,6 +15,9 @@ export const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+// Public PRs merged outside Majkey25's repositories, verified 30 December 2026.
+export const mergedPullRequests = 255;
+
 export const profile = {
   usernameOrigin: {
     cs: 'Majkey25 je moje uživatelské jméno na GitHubu. Spojuje křestní jméno Matěj, dětskou přezdívku, její výslovnost a oblíbené číslo 25. Líbí se mi také podobnost s anglickým „my key“, tedy „můj klíč“.',

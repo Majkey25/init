@@ -12,7 +12,7 @@ import ContactForm from '../ContactForm.astro';
 import { certifications } from '../../data/certifications';
 import { oksystemWhen, seznam } from '../../data/career';
 import Base from '../../layouts/Base.astro';
-import { href as siteHref, profile } from '../../site';
+import { href as siteHref, mergedPullRequests, profile } from '../../site';
 import { ui, type Lang } from '../../i18n';
 
 interface Props {
@@ -22,6 +22,10 @@ interface Props {
 const { lang, page } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
+const contributions =
+  'https://github.com/search?q=author%3AMajkey25+is%3Apr+is%3Amerged+is%3Apublic+-user%3AMajkey25&type=pullrequests';
+const themes =
+  'https://github.com/SunkenInTime/t3-themes/pulls?q=is%3Apr+is%3Amerged+author%3AMajkey25';
 const summary = {
   services: cs
     ? 'Pomůžu vám vybrat a otestovat model, propojit ho s vašimi daty a zaškolit tým.'
@@ -358,6 +362,58 @@ const skills = cs
           </li>
         ))}
       </ul>
+    </section>
+  )}
+
+  {page === 'about' && (
+    <section id="open-source" class="section frame split" aria-labelledby="open-source-title">
+      <h2 id="open-source-title" class="label">
+        Open source
+      </h2>
+      <div class="prose intro">
+        <p class="lead">
+          {cs ? (
+            <>
+              V 19 veřejných repozitářích jiných autorů přijali správci{' '}
+              <a href={contributions}>
+                <strong>{mergedPullRequests}+ mých pull requestů</strong>
+              </a>
+              . Z toho 211 změn patří do <a href={themes}>galerie motivů T3</a> a 44 do dalších 18
+              repozitářů.
+            </>
+          ) : (
+            <>
+              Other projects have merged{' '}
+              <a href={contributions}>
+                <strong>{mergedPullRequests}+ of my pull requests</strong>
+              </a>{' '}
+              across 19 public repositories. That includes 211 changes to the{' '}
+              <a href={themes}>T3 theme gallery</a> and 44 across the other 18 repositories.
+            </>
+          )}
+        </p>
+        <p>
+          {cs ? (
+            <>
+              V <a href="https://github.com/pingdotgg/t3code/pull/66574">T3 Code</a> jsem zrychlil
+              hledání ve starších konverzacích. Do{' '}
+              <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a> jsem přidal podporu
+              pro zápis not jako F♯4 a B♭3. V knihovně{' '}
+              <a href="https://github.com/Borewit/music-metadata/pull/3131">music-metadata</a> jsem
+              opravil výpočet délky některých nahrávek ve formátu AIFF.
+            </>
+          ) : (
+            <>
+              I made <a href="https://github.com/pingdotgg/t3code/pull/66574">T3 Code</a> search
+              older conversations faster and taught{' '}
+              <a href="https://github.com/Tonejs/Tone.js/pull/1565">Tone.js</a> to read notes like
+              F♯4 and B♭3. In{' '}
+              <a href="https://github.com/Borewit/music-metadata/pull/3131">music-metadata</a>, I
+              fixed a bug that made some AIFF recordings report the wrong duration.
+            </>
+          )}
+        </p>
+      </div>
     </section>
   )}
 
