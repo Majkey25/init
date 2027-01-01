@@ -12,7 +12,7 @@ import ContactForm from '../ContactForm.astro';
 import { certifications } from '../../data/certifications';
 import { oksystemWhen, seznam } from '../../data/career';
 import Base from '../../layouts/Base.astro';
-import { contributions, inReview, openSource, otherProjects } from '../../data/open-source';
+import { openSource } from '../../data/open-source';
 import { href as siteHref, profile } from '../../site';
 import { ui, type Lang } from '../../i18n';
 
@@ -23,7 +23,7 @@ interface Props {
 const { lang, page } = Astro.props;
 const cs = lang === 'cs';
 const t = ui[lang];
-const { merged, repositories, search, openSearch } = openSource;
+const { open, openRepos, tone, merged, mergedRepos, links } = openSource;
 const summary = {
   services: cs
     ? 'Pomůžu vám vybrat a otestovat model, propojit ho s vašimi daty a zaškolit tým.'
@@ -368,89 +368,63 @@ const skills = cs
       <h2 id="open-source-title" class="label">
         Open source
       </h2>
-      <div>
-        <p class="lead intro">
+      <div class="prose">
+        <p class="lead">
           {cs ? (
             <>
-              Správci {repositories} cizích projektů přijali{' '}
-              <a href={search}>přes {merged} mých pull requestů</a>.
+              K 1. lednu 2027 mám{' '}
+              <strong>
+                <a href={links.open}>{open} otevřených pull requestů</a>
+              </strong>{' '}
+              v {openRepos} repozitářích, z toho <a href={links.tone}>{tone} pro TONE3000</a>.
             </>
           ) : (
             <>
-              Maintainers of {repositories} projects have merged{' '}
-              <a href={search}>more than {merged} of my pull requests</a>.
+              As of 1 January 2027, I have{' '}
+              <strong>
+                <a href={links.open}>{open} open pull requests</a>
+              </strong>{' '}
+              across {openRepos} repositories, including{' '}
+              <a href={links.tone}>{tone} for TONE3000</a>.
             </>
           )}
         </p>
-        <ul class="habits">
-          {contributions.map(({ project, href, text, changes, more }) => (
-            <li>
-              <h3 class="habit__title">
-                <a href={href}>{project}</a>
-              </h3>
-              <p class="muted">{text[lang]}</p>
-              {changes && (
-                <p class="muted">
-                  {changes.map((change, i) => (
-                    <Fragment>
-                      {i > 0 && ' · '}
-                      <a href={change.href}>{change[lang]}</a>
-                    </Fragment>
-                  ))}
-                  {more && (
-                    <Fragment>
-                      {' · '}
-                      <a href={href}>{cs ? 'a další' : 'and more'}</a>
-                    </Fragment>
-                  )}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div class="prose more-projects">
-          {cs ? (
-            <>
-              <p>
-                Do nástroje <a href={otherProjects.bat}>bat</a> jsem přidal zvýrazňování projektů v
-                F#, do knihovny <a href={otherProjects.tone}>Tone.js</a> zápis not se znaky ♯ a ♭ a
-                do aplikace <a href={otherProjects.argus}>Argus</a> historii sítě podle názvu
-                adaptéru. Úpravy mám i v projektech <a href={otherProjects.spacetime}>spacetime</a>,{' '}
-                <a href={otherProjects.didl}>python-didl-lite</a>,{' '}
-                <a href={otherProjects.morphe}>Morphe</a>, <a href={otherProjects.piko}>Piko</a> a v
-                dokumentaci <a href={otherProjects.imagemagick}>ImageMagick</a>.
-              </p>
-              <p>
-                Na schválení čekají <a href={openSearch}>návrhy pro mnoho dalších projektů</a>,
-                například <a href={inReview.excalidraw}>Excalidraw</a>,{' '}
-                <a href={inReview.whisper}>Whisper</a>, <a href={inReview.mermaid}>Mermaid</a>,{' '}
-                <a href={inReview.jq}>jq</a>, <a href={inReview.jest}>Jest</a>,{' '}
-                <a href={inReview.rollup}>Rollup</a> a{' '}
-                <a href={inReview.reactRouter}>React Router</a>.
-              </p>
-            </>
-          ) : (
-            <>
-              <p>
-                I added F# project highlighting to <a href={otherProjects.bat}>bat</a>, ♯ and ♭ note
-                names to <a href={otherProjects.tone}>Tone.js</a> and network history by adapter
-                name to <a href={otherProjects.argus}>Argus</a>. I also contributed to{' '}
-                <a href={otherProjects.spacetime}>spacetime</a>,{' '}
-                <a href={otherProjects.didl}>python-didl-lite</a>,{' '}
-                <a href={otherProjects.morphe}>Morphe</a>, <a href={otherProjects.piko}>Piko</a> and
-                the <a href={otherProjects.imagemagick}>ImageMagick</a> docs.
-              </p>
-              <p>
-                <a href={openSearch}>Proposals for many other projects</a> are waiting for review,
-                including <a href={inReview.excalidraw}>Excalidraw</a>,{' '}
-                <a href={inReview.whisper}>Whisper</a>, <a href={inReview.mermaid}>Mermaid</a>,{' '}
-                <a href={inReview.jq}>jq</a>, <a href={inReview.jest}>Jest</a>,{' '}
-                <a href={inReview.rollup}>Rollup</a> and{' '}
-                <a href={inReview.reactRouter}>React Router</a>.
-              </p>
-            </>
-          )}
-        </div>
+        {cs ? (
+          <>
+            <p>
+              Pro TONE3000 jsem navrhl{' '}
+              <a href={links.footswitch}>přepínání modelů nožním MIDI spínačem</a> a{' '}
+              <a href={links.loops}>smyčky na cvičení</a>, které s každým opakováním zrychlují. V
+              mém testu na Windows zkrátil <a href={links.presets}>nový index</a> výpis 4 096
+              presetů v náhodném pořadí <strong>z 2 351 na 142 ms</strong>.
+            </p>
+            <p>
+              Správci {mergedRepos} repozitářů už{' '}
+              <a href={links.merged}>přijali {merged} mých PR</a>. V <a href={links.jest}>Jestu</a>{' '}
+              jsem při testu s 30 000 soubory a 64 vstupními cestami zkrátil filtrování cest na
+              Windows z 1 990 na 329 ms. V <a href={links.argus}>Argusu</a> stačí najet myší na
+              grafickou kartu a uvidíte, které aplikace ji nejvíc zatěžují.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              My TONE3000 proposals let guitarists{' '}
+              <a href={links.footswitch}>switch models with a MIDI footswitch</a> and{' '}
+              <a href={links.loops}>loop a passage</a> a little faster with each repeat. In my
+              Windows benchmark,
+              <a href={links.presets}>indexing the preset order</a> cut the time to list 4,096
+              shuffled presets from <strong>2,351 ms to 142 ms</strong>.
+            </p>
+            <p>
+              Maintainers have <a href={links.merged}>merged {merged} of my PRs</a> across{' '}
+              {mergedRepos} repositories. I sped up{' '}
+              <a href={links.jest}>Jest’s Windows path filtering</a> from 1,990 ms to 329 ms in a
+              benchmark with 30,000 files and 64 input paths. In <a href={links.argus}>Argus</a>,
+              you can hover over a GPU to see which apps use it most.
+            </p>
+          </>
+        )}
       </div>
     </section>
   )}
@@ -815,11 +789,6 @@ const skills = cs
 
   .more {
     margin-top: 1rem;
-  }
-
-  .more-projects {
-    max-width: 58ch;
-    margin-top: 2rem;
   }
 
   .habits,
